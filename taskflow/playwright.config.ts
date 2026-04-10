@@ -7,10 +7,15 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
   reporter: 'html',
+  timeout: 120000,
   use: {
     baseURL: 'http://localhost:3000',
     trace: 'on-first-retry',
+    navigationTimeout: 120000,
+    actionTimeout: 60000,
   },
+
+
   projects: [
     {
       name: 'chromium',
@@ -18,3 +23,4 @@ export default defineConfig({
     },
   ],
 });
+

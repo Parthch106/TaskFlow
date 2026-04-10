@@ -50,4 +50,15 @@ export const createProjectSchema = projectBaseSchema.extend({
 
 export const updateProjectSchema = projectBaseSchema.partial()
 
+export const createFeedbackSchema = z.object({
+  recipient_id: z.string().regex(/^[0-9a-fA-F-]{36}$/, 'Tactical Error: Invalid Target Agent UUID format'),
+  project_id: z.string().regex(/^[0-9a-fA-F-]{36}$/).optional().nullable(),
+  task_id: z.string().regex(/^[0-9a-fA-F-]{36}$/).optional().nullable(),
 
+  feedback_type: z.enum(['WEEKLY', 'PROJECT', 'MID_TERM', 'FINAL', 'MANAGER_REVIEW', 'TASK']),
+  task_status: z.enum(['todo', 'in_progress', 'review', 'done']).optional().nullable(),
+  rating: z.number().min(1).max(5),
+  comments: z.string().min(1, 'Operational findings are required'),
+  strengths: z.string().optional().nullable(),
+  areas_for_improvement: z.string().optional().nullable(),
+})

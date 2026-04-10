@@ -1,0 +1,258 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: smoke.spec.ts >> Ultimate Resilient Smoke Suite >> Verification: /dashboard/team
+- Location: tests\e2e\smoke.spec.ts:35:9
+
+# Error details
+
+```
+Error: expect(locator).toBeVisible() failed
+
+Locator: getByRole('link', { name: 'Team' }).first()
+Expected: visible
+Timeout: 15000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toBeVisible" with timeout 15000ms
+  - waiting for getByRole('link', { name: 'Team' }).first()
+
+```
+
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - button "Open Next.js Dev Tools" [ref=e7] [cursor=pointer]:
+    - img [ref=e8]
+  - alert [ref=e11]
+  - generic [ref=e12]:
+    - complementary [ref=e13]:
+      - link "TaskFlow" [ref=e15] [cursor=pointer]:
+        - /url: /dashboard
+        - generic [ref=e17]: TaskFlow
+      - navigation [ref=e18]:
+        - link "Overview" [ref=e19] [cursor=pointer]:
+          - /url: /dashboard
+          - generic [ref=e20]:
+            - img [ref=e21]
+            - generic [ref=e26]: Overview
+        - link "Projects" [ref=e28] [cursor=pointer]:
+          - /url: /dashboard/projects
+          - generic [ref=e29]:
+            - img [ref=e30]
+            - generic [ref=e32]: Projects
+        - link "Tasks" [ref=e33] [cursor=pointer]:
+          - /url: /dashboard/tasks
+          - generic [ref=e34]:
+            - img [ref=e35]
+            - generic [ref=e38]: Tasks
+        - link "AI Assistant" [ref=e39] [cursor=pointer]:
+          - /url: /dashboard/ai-assistant
+          - generic [ref=e40]:
+            - img [ref=e41]
+            - generic [ref=e44]: AI Assistant
+        - link "Feedback" [ref=e45] [cursor=pointer]:
+          - /url: /dashboard/feedback
+          - generic [ref=e46]:
+            - img [ref=e47]
+            - generic [ref=e49]: Feedback
+        - link "Monitoring" [ref=e50] [cursor=pointer]:
+          - /url: /dashboard/monitoring
+          - generic [ref=e51]:
+            - img [ref=e52]
+            - generic [ref=e54]: Monitoring
+        - link "Settings" [ref=e55] [cursor=pointer]:
+          - /url: /dashboard/settings
+          - generic [ref=e56]:
+            - img [ref=e57]
+            - generic [ref=e60]: Settings
+      - generic [ref=e61]:
+        - generic [ref=e62]:
+          - img [ref=e63]
+          - generic [ref=e66]: manager ACCESS
+        - generic [ref=e67]:
+          - generic [ref=e68]: M
+          - generic [ref=e69]:
+            - paragraph [ref=e70]: Manager Alpha
+            - paragraph [ref=e71]: manager@taskflow.dev
+        - button "Terminate" [ref=e72]:
+          - img [ref=e73]
+          - generic [ref=e76]: Terminate
+    - main [ref=e77]:
+      - generic [ref=e78]:
+        - generic [ref=e80]:
+          - img [ref=e81]
+          - img [ref=e86]
+          - link "Dashboard" [ref=e88] [cursor=pointer]:
+            - /url: /dashboard
+        - generic [ref=e90]:
+          - img [ref=e91]
+          - textbox "Tactical Search (Ctrl+K)" [ref=e94]
+          - generic [ref=e95]: K
+        - generic [ref=e96]:
+          - button "Toggle theme" [ref=e97]:
+            - img [ref=e99]
+            - generic [ref=e105]: Toggle theme
+          - button [ref=e107]:
+            - img [ref=e108]
+          - button "M Manager Alpha manager" [ref=e112]:
+            - generic [ref=e113]: M
+            - generic [ref=e114]:
+              - paragraph [ref=e115]: Manager Alpha
+              - generic [ref=e116]:
+                - img [ref=e117]
+                - generic [ref=e120]: manager
+      - generic [ref=e121]:
+        - generic [ref=e123]:
+          - generic [ref=e124]:
+            - generic [ref=e125]:
+              - heading "MISSION CONTROL" [level=1] [ref=e126]
+              - paragraph [ref=e127]: "Welcome back, Agent manager. System status: Optimal"
+            - generic [ref=e128]:
+              - link "Launch Task" [ref=e129] [cursor=pointer]:
+                - /url: /dashboard/tasks
+                - text: Launch Task
+                - img [ref=e130]
+              - link "AI Command" [ref=e131] [cursor=pointer]:
+                - /url: /dashboard/ai-assistant
+                - text: AI Command
+                - img [ref=e132]
+          - generic [ref=e134]:
+            - generic [ref=e136]:
+              - img [ref=e138]
+              - heading "Strategic Targets" [level=3] [ref=e142]
+              - paragraph [ref=e143]: "1"
+            - generic [ref=e146]:
+              - img [ref=e148]
+              - heading "Active Operations" [level=3] [ref=e151]
+              - paragraph [ref=e152]: "5"
+            - generic [ref=e154]:
+              - generic [ref=e155]:
+                - generic [ref=e156]:
+                  - heading "AI Intelligence Core" [level=3] [ref=e159]
+                  - paragraph [ref=e160]: Deploy tactical plans with AI-driven Orchestration.
+                - link "Initialize Deployment" [ref=e161] [cursor=pointer]:
+                  - /url: /dashboard/ai-assistant
+                  - text: Initialize Deployment
+                  - img [ref=e162]
+              - img [ref=e165]
+          - generic [ref=e168]:
+            - generic [ref=e169]:
+              - generic [ref=e170]:
+                - heading "TACTICAL FEED" [level=2] [ref=e171]:
+                  - text: TACTICAL
+                  - generic [ref=e172]: FEED
+                - link "Review All" [ref=e173] [cursor=pointer]:
+                  - /url: /dashboard/tasks
+              - generic [ref=e175]:
+                - generic [ref=e176] [cursor=pointer]:
+                  - generic [ref=e177]:
+                    - img [ref=e179]
+                    - generic [ref=e182]:
+                      - paragraph [ref=e183]: Design website layout
+                      - paragraph [ref=e184]:
+                        - generic [ref=e185]: Project1
+                        - generic [ref=e186]: •
+                        - generic [ref=e187]: todo
+                  - generic [ref=e188]: high
+                - generic [ref=e189] [cursor=pointer]:
+                  - generic [ref=e190]:
+                    - img [ref=e192]
+                    - generic [ref=e195]:
+                      - paragraph [ref=e196]: Set up development environment
+                      - paragraph [ref=e197]:
+                        - generic [ref=e198]: Project1
+                        - generic [ref=e199]: •
+                        - generic [ref=e200]: todo
+                  - generic [ref=e201]: medium
+                - generic [ref=e202] [cursor=pointer]:
+                  - generic [ref=e203]:
+                    - img [ref=e205]
+                    - generic [ref=e208]:
+                      - paragraph [ref=e209]: Develop front-end
+                      - paragraph [ref=e210]:
+                        - generic [ref=e211]: Project1
+                        - generic [ref=e212]: •
+                        - generic [ref=e213]: todo
+                  - generic [ref=e214]: high
+                - generic [ref=e215] [cursor=pointer]:
+                  - generic [ref=e216]:
+                    - img [ref=e218]
+                    - generic [ref=e221]:
+                      - paragraph [ref=e222]: Develop back-end
+                      - paragraph [ref=e223]:
+                        - generic [ref=e224]: Project1
+                        - generic [ref=e225]: •
+                        - generic [ref=e226]: todo
+                  - generic [ref=e227]: high
+                - generic [ref=e228] [cursor=pointer]:
+                  - generic [ref=e229]:
+                    - img [ref=e231]
+                    - generic [ref=e234]:
+                      - paragraph [ref=e235]: Integrate payment system
+                      - paragraph [ref=e236]:
+                        - generic [ref=e237]: Project1
+                        - generic [ref=e238]: •
+                        - generic [ref=e239]: todo
+                  - generic [ref=e240]: urgent
+            - generic [ref=e241]:
+              - heading "MISSION TARGETS" [level=2] [ref=e243]
+              - generic [ref=e244]:
+                - link "Project1 Deployment Ready" [ref=e245] [cursor=pointer]:
+                  - /url: /dashboard/projects?id=1127ab79-8bda-433b-91a9-38757f612682
+                  - generic [ref=e246]:
+                    - heading "Project1" [level=3] [ref=e249]
+                    - generic [ref=e250]:
+                      - generic [ref=e251]: Deployment Ready
+                      - img [ref=e252]
+                - link "Explore All Targets" [ref=e255] [cursor=pointer]:
+                  - /url: /dashboard/projects
+            - generic [ref=e256]:
+              - generic [ref=e257]:
+                - heading "ACTIVE SQUAD" [level=2] [ref=e258]
+                - generic [ref=e259]: Team Alpha
+              - generic [ref=e260]:
+                - generic [ref=e262]:
+                  - generic [ref=e263]: C
+                  - generic [ref=e264]:
+                    - paragraph [ref=e265]: Chief Admin
+                    - generic [ref=e266]:
+                      - img [ref=e267]
+                      - generic [ref=e269]: admin
+                - generic [ref=e272]:
+                  - generic [ref=e273]: M
+                  - generic [ref=e274]:
+                    - paragraph [ref=e275]: Manager Alpha
+                    - generic [ref=e276]:
+                      - img [ref=e277]
+                      - generic [ref=e280]: manager
+                - generic [ref=e283]:
+                  - generic [ref=e284]: S
+                  - generic [ref=e285]:
+                    - paragraph [ref=e286]: Specialist A1
+                    - generic [ref=e287]:
+                      - img [ref=e288]
+                      - generic [ref=e290]: member
+                - generic [ref=e293]:
+                  - generic [ref=e294]: S
+                  - generic [ref=e295]:
+                    - paragraph [ref=e296]: Specialist A2
+                    - generic [ref=e297]:
+                      - img [ref=e298]
+                      - generic [ref=e300]: member
+                - link "View Personnel Files" [ref=e302] [cursor=pointer]:
+                  - /url: /dashboard/team
+        - button "Mission Assistant" [ref=e303]:
+          - generic [ref=e305]:
+            - img [ref=e306]
+            - img [ref=e308]
+          - generic:
+            - paragraph: Mission Assistant
+```

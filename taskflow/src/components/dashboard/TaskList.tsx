@@ -167,7 +167,7 @@ export function TaskList({ initialTasks, userProfile }: TaskListProps) {
               <div className="flex-1 h-px bg-gradient-to-r from-border/50 to-transparent" />
             </div>
             
-            <div className="bg-card/30 backdrop-blur-md border border-border shadow-2xl rounded-[2.5rem] overflow-hidden">
+            <div className="bg-card/30 backdrop-blur-md border border-border shadow-2xl rounded-[2.5rem] overflow-hidden relative">
               <div className="divide-y divide-border/50">
                 <AnimatePresence initial={false}>
                   {(projectTasks as any[]).map((task) => (

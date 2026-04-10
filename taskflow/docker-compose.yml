@@ -1,13 +1,37 @@
 version: "3.9"
+
 services:
   app:
-    build: .
-    ports: ["3000:3000"]
-    env_file: .env.local
-    depends_on: [db]
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: taskflow_app
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.local
+    environment:
+      - NODE_ENV=production
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: always
+
   db:
     image: supabase/postgres:15.1.0.117
-    ports: ["5432:5432"]
+    container_name: taskflow_db
+    ports:
+      - "5432:5432"
     environment:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: postgres
+    volumes:
+      - taskflow_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  taskflow_db_data:
