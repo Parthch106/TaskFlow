@@ -56,8 +56,12 @@ export default async function TeamPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border/30">
-              {team?.map((member) => (
-                <tr key={member.id} className="hover:bg-muted/30 transition-colors group">
+              {team?.map((member, index) => (
+                <tr 
+                  key={member.id} 
+                  className="hover:bg-muted/30 transition-colors group opacity-0 animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-forwards"
+                  style={{ animationDelay: `${index * 50}ms` }}
+                >
                   <td className="px-8 py-5">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/20 to-transparent border border-border flex items-center justify-center text-primary font-black uppercase text-xs">
@@ -68,6 +72,7 @@ export default async function TeamPage() {
                       </span>
                     </div>
                   </td>
+
                   <td className="px-8 py-5">
                     {getRoleBadge(member.role)}
                   </td>

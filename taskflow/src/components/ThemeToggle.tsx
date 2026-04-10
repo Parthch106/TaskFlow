@@ -50,7 +50,8 @@ export function ThemeToggle() {
       exit: { filter: 'blur(10px)', opacity: 0, scale: 1.2 },
       transition: { duration: 0.5 }
     }
-  ]
+  ] as const
+
 
   const handleToggle = () => {
     setTheme(theme === 'dark' ? 'light' : 'dark')
@@ -73,7 +74,8 @@ export function ThemeToggle() {
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
-          key={theme + transitionIndex}
+          key={(theme || 'system') + transitionIndex}
+
           initial={currentVariant.initial}
           animate={currentVariant.animate}
           exit={currentVariant.exit}

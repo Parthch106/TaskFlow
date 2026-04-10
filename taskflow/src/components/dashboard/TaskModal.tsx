@@ -23,8 +23,10 @@ interface TaskModalProps {
 export function TaskModal({ task, isOpen, onClose, onSuccess }: TaskModalProps) {
   const [loading, setLoading] = useState(false)
   const [projects, setProjects] = useState<any[]>([])
+  const [teamMembers, setTeamMembers] = useState<any[]>([])
   const [serverError, setServerError] = useState<string | null>(null)
   const [userProfile, setUserProfile] = useState<any>(null)
+
   const router = useRouter()
   const supabase = createClient()
 
@@ -36,7 +38,7 @@ export function TaskModal({ task, isOpen, onClose, onSuccess }: TaskModalProps) 
     reset,
     formState: { errors }
   } = useForm<TaskFormValues>({
-    resolver: zodResolver(createTaskSchema),
+    resolver: zodResolver(createTaskSchema) as any,
     defaultValues: {
       title: task?.title || '',
       description: task?.description || '',
@@ -71,7 +73,16 @@ export function TaskModal({ task, isOpen, onClose, onSuccess }: TaskModalProps) 
       const { data: projectList } = await query
       if (projectList) setProjects(projectList)
 
+      // 2.5 Fetch Team Members for Admins/Managers to assign tasks
+      if (profile?.role === 'admin' || profile?.role === 'manager') {
+        const teamQuery = supabase.from('profiles').select('id, full_name, role').order('full_name')
+        // Automatically RLS restricts them to their team's profiles, or all if admin
+        const { data: members } = await teamQuery
+        if (members) setTeamMembers(members)
+      }
+
       // 3. Reset form if in edit mode
+
       if (task) {
         reset({
           title: task.title,
@@ -108,10 +119,13 @@ export function TaskModal({ task, isOpen, onClose, onSuccess }: TaskModalProps) 
       const targetProject = projects.find(p => p.id === values.project_id)
       const payload = {
         ...values,
+        assignee_id: values.assignee_id === '' ? null : values.assignee_id,
+        due_date: values.due_date === '' ? null : values.due_date,
         team_id: targetProject?.team_id || values.team_id || userProfile?.team_id
       }
 
       const url = task ? `/api/tasks/${task.id}` : '/api/tasks'
+
       const method = task ? 'PATCH' : 'POST'
 
       const response = await fetch(url, {
@@ -253,13 +267,35 @@ export function TaskModal({ task, isOpen, onClose, onSuccess }: TaskModalProps) 
                             {...register('status')}
                             className="w-full px-4 py-3.5 bg-muted/30 border border-border rounded-2xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-bold text-sm"
                           >
-                            <option value="todo">To Do</option>
+                            <option value="todo">Assigned</option>
                             <option value="in_progress">In Progress</option>
-                            <option value="review">Review</option>
-                            <option value="done">Done</option>
+                            <option value="review">Submitted (Ready for Review)</option>
+                            <option value="done">Reviewed (Completed)</option>
                           </select>
                         </div>
 
+                        {/* Assignee Selection (Admins/Managers Only) */}
+                        {(userProfile?.role === 'admin' || userProfile?.role === 'manager') ? (
+                          <div className="space-y-1.5">
+                            <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/70 ml-1">Assign Agent</label>
+                            <div className="relative group">
+                              <select
+                                {...register('assignee_id')}
+                                className="w-full pl-4 pr-4 py-3.5 bg-muted/30 border border-border rounded-2xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-bold text-sm appearance-none"
+                              >
+                                <option value="">Unassigned</option>
+                                {teamMembers.map((m) => (
+                                  <option key={m.id} value={m.id}>{m.full_name} ({m.role})</option>
+                                ))}
+                              </select>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="hidden" />
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-4">
                         {/* Due Date */}
                         <div className="space-y-1.5">
                           <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/70 ml-1">Due Date</label>
@@ -273,6 +309,7 @@ export function TaskModal({ task, isOpen, onClose, onSuccess }: TaskModalProps) 
                           </div>
                         </div>
                       </div>
+
 
                       <button
                         type="submit"

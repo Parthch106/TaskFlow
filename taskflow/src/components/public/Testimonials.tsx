@@ -44,7 +44,7 @@ export function Testimonials() {
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="flex flex-row overflow-x-auto snap-x snap-mandatory md:grid md:grid-cols-2 gap-8 pb-8 no-scrollbar">
           {testimonials.map((t, idx) => (
             <motion.div
               key={idx}
@@ -52,7 +52,7 @@ export function Testimonials() {
               whileInView={{ opacity: 1, scale: 1 }}
               transition={{ delay: idx * 0.1 }}
               viewport={{ once: true }}
-              className="p-8 rounded-[2rem] bg-card border border-border/50 relative group hover:border-primary/30 transition-all shadow-sm shadow-primary/5"
+              className="min-w-[85%] sm:min-w-[70%] md:min-w-0 snap-center p-8 rounded-[2rem] bg-card border border-border/50 relative group hover:border-primary/30 transition-all shadow-sm shadow-primary/5"
             >
               <Quote className="absolute top-6 right-8 h-8 w-8 text-primary/10 group-hover:text-primary/20 transition-colors" />
               <AnimatedText 

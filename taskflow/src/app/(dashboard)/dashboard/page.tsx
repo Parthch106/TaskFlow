@@ -62,7 +62,7 @@ export default function DashboardPage() {
         { data: teamMembers }
       ] = await Promise.all([
         supabase.from('projects').select('*', { count: 'exact', head: true }),
-        supabase.from('tasks').select('*', { count: 'exact', head: true }).eq('status', 'in_progress'),
+        supabase.from('tasks').select('*', { count: 'exact', head: true }).in('status', ['todo', 'in_progress']),
         supabase.from('tasks').select('*, project:projects(name)').order('created_at', { ascending: false }).limit(5),
         supabase.from('projects').select('id, name, color').order('created_at', { ascending: false }).limit(3),
         supabase.from('profiles')
@@ -79,7 +79,8 @@ export default function DashboardPage() {
         projects, 
         user, 
         teamMembers,
-        teamName: profile?.team?.name 
+        teamName: (profile as any)?.team?.name 
+
       })
       setLoading(false)
     }

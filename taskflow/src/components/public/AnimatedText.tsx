@@ -71,7 +71,10 @@ export function AnimatedText({
               key={index}
               variants={defaultVariants}
               className={isHighlighted ? "text-primary bg-gradient-to-r from-primary to-indigo-500 bg-clip-text text-transparent italic inline-block animated-word" : "inline-block animated-word"}
-              style={{ marginRight: variant === 'word' ? '0.25em' : '0' }}
+              style={{ 
+                marginRight: variant === 'word' ? '0.25em' : '0',
+                willChange: "transform, opacity"
+              }}
             >
               {part}
             </motion.span>

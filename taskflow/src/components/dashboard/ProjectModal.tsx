@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { X, Loader2, Type, AlignLeft, Palette, LayoutGrid, Folder } from 'lucide-react'
+import { X, Loader2, Type, AlignLeft, Palette, LayoutGrid, Folder, Sparkles, ExternalLink } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { createProjectSchema } from '@/lib/validations'
@@ -12,7 +12,17 @@ import { useRouter } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import { createClient } from '@/lib/supabase/client'
 
-type ProjectFormValues = z.infer<typeof createProjectSchema>
+interface ProjectFormValues {
+  name: string
+  description?: string
+  color: string
+  status: 'active' | 'archived' | 'completed'
+  team_id?: string
+  tech_stack: string
+  repository_url?: string
+  start_date?: string
+  end_date?: string
+}
 
 const TACTICAL_COLORS = [
   { name: 'Indigo Pulse', hex: '#6366f1' },
@@ -48,13 +58,17 @@ export function ProjectModal({ project, isOpen, onClose, onSuccess }: ProjectMod
     reset,
     formState: { errors }
   } = useForm<ProjectFormValues>({
-    resolver: zodResolver(createProjectSchema),
+    resolver: zodResolver(createProjectSchema) as any,
     defaultValues: {
       name: project?.name || '',
       description: project?.description || '',
       color: project?.color || '#6366f1',
       status: project?.status || 'active',
       team_id: project?.team_id || undefined,
+      tech_stack: project?.tech_stack ? project.tech_stack.join(', ') : '',
+      repository_url: project?.repository_url || '',
+      start_date: project?.start_date || '',
+      end_date: project?.end_date || '',
     }
   })
 
@@ -93,6 +107,10 @@ export function ProjectModal({ project, isOpen, onClose, onSuccess }: ProjectMod
           color: project.color,
           status: project.status,
           team_id: project.team_id,
+          tech_stack: project.tech_stack ? project.tech_stack.join(', ') : '',
+          repository_url: project.repository_url || '',
+          start_date: project.start_date || '',
+          end_date: project.end_date || '',
         })
       } else {
         reset({
@@ -100,19 +118,25 @@ export function ProjectModal({ project, isOpen, onClose, onSuccess }: ProjectMod
           description: '',
           color: '#6366f1',
           status: 'active',
+          tech_stack: '',
+          repository_url: '',
+          start_date: '',
+          end_date: '',
         })
       }
     }
   }, [isOpen, project, reset, setValue])
 
-  const onSubmit = async (values: ProjectFormValues) => {
+  const onSubmit = async (values: any) => {
     setLoading(true)
     setServerError(null)
 
     try {
-      // Ensure team_id is present if not already set (fallback to user's team)
       const payload = {
         ...values,
+        tech_stack: typeof values.tech_stack === 'string' 
+          ? values.tech_stack.split(',').map((s: string) => s.trim()).filter(Boolean)
+          : values.tech_stack,
         team_id: values.team_id || userProfile?.team_id
       }
 
@@ -125,9 +149,8 @@ export function ProjectModal({ project, isOpen, onClose, onSuccess }: ProjectMod
         body: JSON.stringify(payload),
       })
 
-      const result = await response.json()
-
       if (!response.ok) {
+        const result = await response.json()
         throw new Error(result.error || 'Something went wrong')
       }
 
@@ -140,6 +163,36 @@ export function ProjectModal({ project, isOpen, onClose, onSuccess }: ProjectMod
       setLoading(false)
     }
   }
+
+  const handleAISuggestion = async () => {
+    const description = watch('description')
+    if (!description) {
+      setServerError('Please provide a brief mission briefing first for AI to analyze.')
+      return
+    }
+
+    setLoading(true)
+    setServerError(null)
+    try {
+      const res = await fetch('/api/ai/suggest-project', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ description })
+      })
+      if (!res.ok) throw new Error('AI suggestion failed')
+      const suggestion = await res.json()
+      
+      setValue('name', suggestion.name)
+      setValue('description', suggestion.description)
+      setValue('tech_stack', suggestion.tech_stack.join(', '))
+      setValue('color', suggestion.color || '#6366f1')
+    } catch (err: any) {
+      setServerError(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
 
   return (
     <Dialog.Root open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -161,12 +214,12 @@ export function ProjectModal({ project, isOpen, onClose, onSuccess }: ProjectMod
                 exit={{ opacity: 0, scale: 0.95, y: 20 }}
                 className="fixed left-[50%] top-[50%] translate-x-[-50%] translate-y-[-50%] w-full max-w-lg z-50 p-1"
               >
-                <div className="bg-card border border-border shadow-2xl rounded-[2.5rem] overflow-hidden">
-                  <div className="p-8 md:p-10">
+                <div className="bg-card border border-border shadow-2xl rounded-[2.5rem] overflow-hidden max-h-[90vh] flex flex-col">
+                  <div className="p-8 md:p-10 overflow-y-auto custom-scrollbar">
                     <div className="flex items-center justify-between mb-8">
                       <div>
                         <Dialog.Title className="text-2xl font-black tracking-tight text-foreground">
-                          {project ? 'Edit Mission Target' : 'New Strategic Target'}
+                          {project ? 'Refine Mission Target' : 'Establish Strategic Target'}
                         </Dialog.Title>
                         <Dialog.Description className="text-sm text-muted-foreground mt-1 font-medium italic">
                           {project ? 'Refine your project parameters.' : 'Establish a new mission objective.'}
@@ -188,7 +241,7 @@ export function ProjectModal({ project, isOpen, onClose, onSuccess }: ProjectMod
                     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                       {/* Name */}
                       <div className="space-y-1.5">
-                        <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/70 ml-1">Project Name</label>
+                        <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/70 ml-1">Mission Identifier</label>
                         <div className="relative group">
                           <Type className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                           <input
@@ -202,7 +255,19 @@ export function ProjectModal({ project, isOpen, onClose, onSuccess }: ProjectMod
 
                       {/* Description */}
                       <div className="space-y-1.5">
-                        <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/70 ml-1">Mission Briefing</label>
+                        <div className="flex items-center justify-between">
+                          <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/70 ml-1">Mission Briefing</label>
+                          {!project && (
+                            <button
+                              type="button"
+                              onClick={handleAISuggestion}
+                              disabled={loading}
+                              className="text-[10px] font-black uppercase tracking-widest text-primary hover:text-primary/80 transition-colors flex items-center gap-1"
+                            >
+                              <Sparkles className="w-3 h-3" /> Magic Suggestions
+                            </button>
+                          )}
+                        </div>
                         <div className="relative group">
                           <AlignLeft className="absolute left-4 top-4 w-4 h-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                           <textarea
@@ -210,6 +275,52 @@ export function ProjectModal({ project, isOpen, onClose, onSuccess }: ProjectMod
                             placeholder="State the primary objective..."
                             rows={3}
                             className={`w-full pl-12 pr-4 py-3.5 bg-muted/30 border ${errors.description ? 'border-red-500' : 'border-border'} rounded-2xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all placeholder:text-muted-foreground/30 font-medium text-sm resize-none`}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Tech Stack & Repo URL */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/70 ml-1">Stack (CSV)</label>
+                          <div className="relative group">
+                            <LayoutGrid className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                            <input
+                              {...register('tech_stack')}
+                              placeholder="React, AWS, etc."
+                              className="w-full pl-12 pr-4 py-3.5 bg-muted/30 border border-border rounded-2xl outline-none font-bold text-sm"
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/70 ml-1">Repository URL</label>
+                          <div className="relative group">
+                            <ExternalLink className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                            <input
+                              {...register('repository_url')}
+                              placeholder="https://..."
+                              className="w-full pl-12 pr-4 py-3.5 bg-muted/30 border border-border rounded-2xl outline-none font-bold text-sm"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Dates */}
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/70 ml-1">Start Date</label>
+                          <input
+                            type="date"
+                            {...register('start_date')}
+                            className="w-full px-4 py-3.5 bg-muted/30 border border-border rounded-2xl outline-none font-bold text-sm"
+                          />
+                        </div>
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/70 ml-1">End Date</label>
+                          <input
+                            type="date"
+                            {...register('end_date')}
+                            className="w-full px-4 py-3.5 bg-muted/30 border border-border rounded-2xl outline-none font-bold text-sm"
                           />
                         </div>
                       </div>
@@ -291,6 +402,7 @@ export function ProjectModal({ project, isOpen, onClose, onSuccess }: ProjectMod
                     </form>
                   </div>
                 </div>
+
               </motion.div>
             </Dialog.Content>
           </Dialog.Portal>

@@ -1,0 +1,9 @@
+id,email,full_name,avatar_url,role,team_id,created_at
+11111111-1111-1111-1111-111111111111,admin@taskflow.dev,Chief Admin,,admin,aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa,2026-04-10 05:33:10.77723+00
+22222222-2222-2222-2222-222222222222,manager@taskflow.dev,Manager Alpha,,manager,aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa,2026-04-10 05:33:11.50297+00
+33333333-3333-3333-3333-333333333333,manager-bravo@taskflow.dev,Manager Bravo,,manager,bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb,2026-04-10 05:33:12.176632+00
+44444444-4444-4444-4444-444444444444,member-a1@taskflow.dev,Specialist A1,,member,aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa,2026-04-10 05:33:12.958871+00
+55555555-5555-5555-5555-555555555555,member-a2@taskflow.dev,Specialist A2,,member,aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa,2026-04-10 05:33:13.617245+00
+66666666-6666-6666-6666-666666666666,member-b1@taskflow.dev,Analyst B1,,member,bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb,2026-04-10 05:33:14.315734+00
+77777777-7777-7777-7777-777777777777,member-b2@taskflow.dev,Analyst B2,,member,bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb,2026-04-10 05:33:14.943316+00
+88888888-8888-8888-8888-888888888888,gm@taskflow.dev,General Manager,,manager,00000000-0000-0000-0000-000000000000,2026-04-10 05:33:15.795991+00

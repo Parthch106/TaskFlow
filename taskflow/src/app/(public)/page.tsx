@@ -48,12 +48,12 @@ export default function HomePage() {
                 el="h1"
                 text="Turn messy goals into structured roadmaps."
                 highlight={["structured", "roadmaps."]}
-                className="text-5xl md:text-7xl font-extrabold tracking-tight mb-8 leading-[1.1]"
+                className="text-4xl sm:text-5xl md:text-7xl font-extrabold tracking-tight mb-8 leading-[1.1]"
               />
               
               <AnimatedText 
                 text="TaskFlow uses Claude AI to transform your project vision into a concrete plan. Built for high-velocity teams that demand speed and security."
-                className="text-xl text-muted-foreground mb-10 leading-relaxed max-w-xl mx-auto lg:mx-0"
+                className="text-lg md:text-xl text-muted-foreground mb-10 leading-relaxed max-w-xl mx-auto lg:mx-0"
                 delay={0.4}
                 stagger={0.02}
               />
@@ -140,11 +140,11 @@ export default function HomePage() {
             <AnimatedText 
               el="p"
               text="Everything you need to deliver."
-              className="mt-2 text-3xl font-extrabold tracking-tight sm:text-5xl"
+              className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight md:text-5xl"
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[300px] md:auto-rows-[350px]">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[250px] sm:auto-rows-[300px] md:auto-rows-[350px]">
             {/* AI Orchestration (Large Highlight) */}
             <TiltCard className="md:col-span-2 md:row-span-2" maxTilt={5}>
               <motion.div 
@@ -159,8 +159,8 @@ export default function HomePage() {
                  <div className="absolute top-8 left-8 p-3 rounded-2xl bg-white/10 backdrop-blur-md relative z-10">
                     <Sparkles className="w-8 h-8" />
                  </div>
-                 <div className="relative z-10">
-                    <h3 className="text-3xl font-black mb-4 tracking-tight">AI Project Orchestration</h3>
+                  <div className="relative z-10 pt-4">
+                     <h3 className="text-2xl sm:text-3xl font-black mb-4 tracking-tight leading-tight">AI Project Orchestration</h3>
                     <p className="text-primary-foreground/80 text-lg max-sm">
                       Claude AI handles the heavy lifting of project breakdown, planning, and task sequencing.
                     </p>
@@ -258,7 +258,7 @@ export default function HomePage() {
 
         {/* 8. FINAL CTA */}
         <section id="pricing" className="relative w-full max-w-screen-2xl mx-auto px-4 py-32 text-center">
-            <div className="max-w-4xl mx-auto p-12 md:p-24 rounded-[3rem] bg-foreground text-background relative overflow-hidden">
+            <div className="max-w-4xl mx-auto p-8 sm:p-12 md:p-24 rounded-[3rem] bg-foreground text-background relative overflow-hidden">
               <div className="absolute top-0 right-0 -translate-y-1/2 translate-x-1/2 w-80 h-80 bg-primary/20 blur-[100px]" />
               <AnimatedText 
                 el="h2"
@@ -270,8 +270,8 @@ export default function HomePage() {
                 className="text-background/70 text-lg md:text-2xl mb-12 max-w-xl mx-auto font-medium"
                 delay={0.2}
               />
-              <StartTrialButton className="h-16 px-12 rounded-2xl font-black text-xl">
-                Get Started Now <ArrowRight className="w-6 h-6" />
+              <StartTrialButton className="h-auto py-4 sm:h-16 px-10 sm:px-12 rounded-2xl font-black text-lg sm:text-xl">
+                Get Started Now <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6 transition-transform group-hover:translate-x-1" />
               </StartTrialButton>
             </div>
         </section>

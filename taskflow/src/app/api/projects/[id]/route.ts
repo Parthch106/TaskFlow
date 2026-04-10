@@ -4,9 +4,10 @@ import { NextResponse } from 'next/server'
 
 export async function PATCH(
   request: Request,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await context.params
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -17,7 +18,7 @@ export async function PATCH(
     const { data: project, error } = await supabase
       .from('projects')
       .update(validatedData)
-      .eq('id', params.id)
+      .eq('id', id)
       .select()
       .single()
 
@@ -30,18 +31,18 @@ export async function PATCH(
 
 export async function DELETE(
   _request: Request,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await context.params
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-    // Check ownership or admin role (RLS handles this but good to have explicit check)
     const { error } = await supabase
       .from('projects')
       .delete()
-      .eq('id', params.id)
+      .eq('id', id)
 
     if (error) throw error
     return NextResponse.json({ message: 'Project terminated successfully' })
@@ -49,3 +50,4 @@ export async function DELETE(
     return NextResponse.json({ error: error.message }, { status: 400 })
   }
 }
+

@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   const projectId = searchParams.get('project_id')
   
   let query = supabase.from('tasks')
-    .select('*, assignee:profiles(id,full_name,avatar_url)')
+    .select('*, assignee:profiles!tasks_assignee_id_fkey(id,full_name,avatar_url)')
     .order('created_at', { ascending: false })
     
   if (projectId) {

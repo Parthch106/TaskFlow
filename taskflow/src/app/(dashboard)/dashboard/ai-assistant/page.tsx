@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Sparkles, Loader2, ArrowRight, Check, Folder, AlertCircle } from 'lucide-react'
+import { Sparkles, Loader2, ArrowRight, Check, Folder, AlertCircle, Users } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useRouter } from 'next/navigation'
@@ -10,7 +10,9 @@ export default function AIAssistantPage() {
   const [prompt, setPrompt] = useState('')
   const [tasks, setTasks] = useState<any[]>([])
   const [projects, setProjects] = useState<any[]>([])
+  const [teamMembers, setTeamMembers] = useState<any[]>([])
   const [selectedProjectId, setSelectedProjectId] = useState<string>('')
+  const [selectedAssigneeId, setSelectedAssigneeId] = useState<string>('')
   const [loading, setLoading] = useState(false)
   const [importing, setImporting] = useState(false)
   const [imported, setImported] = useState(false)
@@ -29,6 +31,29 @@ export default function AIAssistantPage() {
     }
     fetchProjects()
   }, [])
+
+  useEffect(() => {
+    async function fetchTeamMembers() {
+      if (!selectedProjectId) return
+      
+      const { data: project } = await supabase
+        .from('projects')
+        .select('team_id')
+        .eq('id', selectedProjectId)
+        .single()
+
+      if (project?.team_id) {
+        const { data: members } = await supabase
+          .from('profiles')
+          .select('id, full_name, email')
+          .eq('team_id', project.team_id)
+          .order('full_name')
+        
+        setTeamMembers(members || [])
+      }
+    }
+    fetchTeamMembers()
+  }, [selectedProjectId])
 
   async function generateTasks(e: React.FormEvent) {
     e.preventDefault()
@@ -72,11 +97,19 @@ export default function AIAssistantPage() {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) throw new Error('Unauthorized')
 
+      const { data: projectData } = await supabase
+        .from('projects')
+        .select('team_id')
+        .eq('id', selectedProjectId)
+        .single()
+
       const tasksToInsert = tasks.map(t => ({
         title: t.title,
         description: t.description,
         priority: t.priority || 'medium',
         project_id: selectedProjectId,
+        team_id: projectData?.team_id,
+        assignee_id: selectedAssigneeId || null,
         created_by: user.id,
         status: 'todo'
       }))
@@ -123,6 +156,23 @@ export default function AIAssistantPage() {
                   <option value="" disabled>Select a mission target...</option>
                   {projects.map((p) => (
                     <option key={p.id} value={p.id}>{p.name}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/70 ml-1">Default Assignee (Optional)</label>
+              <div className="relative group">
+                <Users className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                <select
+                  value={selectedAssigneeId}
+                  onChange={(e) => setSelectedAssigneeId(e.target.value)}
+                  className="w-full pl-12 pr-4 py-3.5 bg-muted/30 border border-border rounded-2xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-bold text-sm appearance-none"
+                >
+                  <option value="">Unassigned (Team Pool)</option>
+                  {teamMembers.map((m) => (
+                    <option key={m.id} value={m.id}>{m.full_name || m.email}</option>
                   ))}
                 </select>
               </div>

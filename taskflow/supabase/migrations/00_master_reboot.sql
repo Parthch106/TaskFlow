@@ -45,8 +45,10 @@ CREATE TABLE IF NOT EXISTS public.tasks (
     due_date date,
     tags text[] DEFAULT '{}',
     created_by uuid REFERENCES public.profiles(id) NOT NULL,
+    completed_at timestamptz,
     created_at timestamptz DEFAULT now()
-);
+ );
+
 
 -- 3. RECURSION-PROOF HELPER FUNCTIONS (SECURITY DEFINER)
 -- We set the search_path specifically to avoid security issues

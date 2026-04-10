@@ -98,7 +98,11 @@ export default function SettingsPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Navigation Sidebar */}
-        <div className="space-y-2">
+        <motion.div 
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="space-y-2"
+        >
           <button className="w-full flex items-center gap-3 px-4 py-3 bg-primary text-primary-foreground rounded-2xl font-bold text-sm transition-all shadow-lg shadow-primary/20">
             <User className="w-4 h-4" /> Profile Details
           </button>
@@ -108,11 +112,16 @@ export default function SettingsPage() {
           <button className="w-full flex items-center gap-3 px-3 py-3 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-2xl font-bold text-sm transition-all">
             <Monitor className="w-4 h-4" /> Display Appearance
           </button>
-        </div>
+        </motion.div>
 
         {/* Main Content */}
-        <div className="lg:col-span-2 space-y-6">
+        <motion.div 
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="lg:col-span-2 space-y-6"
+        >
           <form onSubmit={handleSave} className="bg-card border border-border shadow-2xl rounded-[2.5rem] overflow-hidden">
+
             <div className="p-8 md:p-10 space-y-8">
               <section className="space-y-6">
                 <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-primary">
@@ -196,8 +205,9 @@ export default function SettingsPage() {
               <CheckCircle2 className="w-4 h-4" /> Profile Synchronized Successfully
             </motion.div>
           )}
-        </div>
+        </motion.div>
       </div>
     </div>
   )
 }
+

@@ -10,13 +10,16 @@ import {
   Users, 
   Settings, 
   Sparkles,
-  LogOut
+  LogOut,
+  Activity,
+  ShieldCheck
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { PageTransition } from '@/components/PageTransition'
+import { FloatingAIChatbot } from '@/components/ui/platform/FloatingAIChatbot'
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<any>(null)
@@ -47,6 +50,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     { name: 'Projects', href: '/dashboard/projects', icon: Folder },
     { name: 'Tasks', href: '/dashboard/tasks', icon: CheckSquare },
     { name: 'AI Assistant', href: '/dashboard/ai-assistant', icon: Sparkles },
+    ...((profile?.role === 'admin' || profile?.role === 'manager') 
+      ? [{ name: 'Monitoring', href: '/dashboard/monitoring', icon: Activity }] 
+      : []),
     ...(profile?.role === 'admin' ? [{ name: 'Team', href: '/dashboard/team', icon: Users }] : []),
     { name: 'Settings', href: '/dashboard/settings', icon: Settings },
   ]
@@ -100,6 +106,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           })}
         </nav>
         <div className="p-4 border-t border-border/50 mt-auto space-y-2">
+          {profile && profile.role !== 'member' && (
+             <div className="px-3 py-1 mb-2 bg-primary/10 border border-primary/20 rounded-lg flex items-center gap-2">
+                <ShieldCheck className="w-3 h-3 text-primary" />
+                <span className="text-[10px] font-black uppercase text-primary tracking-widest">{profile.role} Access</span>
+             </div>
+          )}
+
           <motion.div 
             whileHover={{ y: -2 }}
             className="flex items-center gap-3 p-2 rounded-2xl bg-muted/20 border border-transparent hover:border-border/50 transition-all"
@@ -128,21 +141,25 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <header className="h-16 border-b border-border bg-background/50 backdrop-blur-md flex items-center justify-between px-8 shrink-0">
           <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
              <LayoutDashboard className="w-4 h-4" />
-             <span className="hidden sm:inline">Workspace</span>
+             <span className="hidden sm:inline">Tactical Grid</span>
              <span className="sm:inline mx-1">/</span>
-             <span className="text-foreground capitalize font-bold">Project Central</span>
+             <span className="text-foreground capitalize font-bold">Mission Control</span>
           </div>
           <div className="flex items-center gap-4">
             <ThemeToggle />
             <div className="h-8 w-8 rounded-full bg-muted border border-border overflow-hidden" />
           </div>
         </header>
-        <div className="flex-1 overflow-y-auto p-4 md:p-8">
+        <div className="flex-1 overflow-y-auto p-4 md:p-8 relative">
           <PageTransition>
             {children}
           </PageTransition>
+          
+          {/* Persistent AI Chatbot */}
+          <FloatingAIChatbot />
         </div>
       </main>
     </div>
   )
 }
+

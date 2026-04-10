@@ -31,7 +31,7 @@ DROP POLICY IF EXISTS "Project Deletion" ON public.projects;
 -- SELECT
 CREATE POLICY "Project Selection" ON public.projects 
 FOR SELECT USING (
-  get_my_role() IN ('admin', 'manager') OR 
+  get_my_role() = 'admin' OR 
   team_id = get_my_team() OR
   owner_id = auth.uid()
 );
@@ -66,10 +66,9 @@ DROP POLICY IF EXISTS "Task Deletion" ON public.tasks;
 -- SELECT
 CREATE POLICY "Task Selection" ON public.tasks 
 FOR SELECT USING (
-  get_my_role() IN ('admin', 'manager') OR 
+  get_my_role() = 'admin' OR 
   team_id = get_my_team() OR
-  assignee_id = auth.uid() OR
-  created_by = auth.uid()
+  assignee_id = auth.uid()
 );
 
 -- INSERT
@@ -83,8 +82,10 @@ CREATE POLICY "Task Update" ON public.tasks
 FOR UPDATE USING (
   get_my_role() IN ('admin', 'manager') OR 
   created_by = auth.uid() OR 
-  assignee_id = auth.uid()
+  assignee_id = auth.uid() OR
+  (assignee_id IS NULL AND team_id = get_my_team())
 );
+
 
 -- DELETE (Restricted to Creator or Manager/Admin)
 CREATE POLICY "Task Deletion" ON public.tasks 

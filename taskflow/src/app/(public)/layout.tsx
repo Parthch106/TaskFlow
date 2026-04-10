@@ -1,14 +1,19 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ThemeToggle } from '@/components/ThemeToggle'
 import { PageTransition } from '@/components/PageTransition'
-import { AuthActions } from '@/components/public/AuthActions'
 import { LazyBackground } from '@/components/public/3d/LazyBackground'
+import { NavContainer } from '@/components/public/NavContainer'
 
 export const metadata: Metadata = {
   title: 'TaskFlow | Deliver at Scale',
   description: 'Project management platform for modern, high-velocity teams.',
 }
+
+const navLinks = [
+  { href: '#features', label: 'Features' },
+  { href: '#pricing', label: 'Pricing' },
+  { href: '#about', label: 'About' },
+]
 
 export default function PublicLayout({
   children,
@@ -20,36 +25,7 @@ export default function PublicLayout({
       {/* 3D Background Layer */}
       <LazyBackground />
       {/* Navigation */}
-      <header className="sticky top-0 z-50 w-full glass">
-        <div className="w-full max-w-[1600px] mx-auto flex h-20 items-center px-8 md:px-12">
-          <div className="flex w-full justify-between items-center">
-            <Link href="/" className="flex items-center gap-3 group">
-              <div className="h-7 w-7 rounded-lg bg-primary shadow-xl shadow-primary/30 transition-transform group-hover:scale-110" />
-              <span className="text-2xl font-black tracking-tighter">
-                TaskFlow
-              </span>
-            </Link>
-            
-            <nav className="hidden lg:flex items-center gap-10">
-              <Link href="#features" className="text-sm font-bold text-muted-foreground hover:text-foreground transition-all">
-                Features
-              </Link>
-              <Link href="#pricing" className="text-sm font-bold text-muted-foreground hover:text-foreground transition-all">
-                Pricing
-              </Link>
-              <Link href="#about" className="text-sm font-bold text-muted-foreground hover:text-foreground transition-all">
-                About
-              </Link>
-            </nav>
-
-            <div className="flex items-center gap-4">
-              <ThemeToggle />
-              <div className="h-6 w-[1px] bg-border mx-2 hidden sm:block" />
-              <AuthActions />
-            </div>
-          </div>
-        </div>
-      </header>
+      <NavContainer navLinks={navLinks} />
 
       <main className="flex-1 relative">
         <PageTransition>

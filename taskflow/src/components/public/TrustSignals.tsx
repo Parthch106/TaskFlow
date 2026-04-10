@@ -20,7 +20,7 @@ export function TrustSignals() {
               <div className="h-12 w-12 rounded-full bg-background border border-border flex items-center justify-center text-primary shadow-sm hover:scale-110 transition-transform">
                 <s.icon className="h-6 w-6" />
               </div>
-              <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground whitespace-nowrap">
+              <p className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-muted-foreground leading-tight px-2">
                 {s.label}
               </p>
             </div>
