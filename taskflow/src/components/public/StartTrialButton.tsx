@@ -1,0 +1,60 @@
+'use client'
+
+import React, { useEffect, useState } from 'react'
+import { createClient } from '@/lib/supabase/client'
+import { useRouter } from 'next/navigation'
+import { ArrowRight, Loader2 } from 'lucide-react'
+import Link from 'next/link'
+import { cn } from '@/lib/utils'
+
+interface StartTrialButtonProps {
+  className?: string
+  children?: React.ReactNode
+  variant?: 'primary' | 'outline' | 'ghost'
+}
+
+export function StartTrialButton({ className, children, variant = 'primary' }: StartTrialButtonProps) {
+  const [user, setUser] = useState<any>(null)
+  const [loading, setLoading] = useState(true)
+  const supabase = createClient()
+  const router = useRouter()
+
+  useEffect(() => {
+    async function getUser() {
+      const { data: { user } } = await supabase.auth.getUser()
+      setUser(user)
+      setLoading(false)
+    }
+    getUser()
+  }, [])
+
+  const content = children || (
+    <>
+      Start mission <ArrowRight className="w-5 h-5" />
+    </>
+  )
+
+  const baseStyles = "inline-flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50"
+  const variants = {
+    primary: "bg-primary text-primary-foreground shadow-2xl shadow-primary/30 hover:scale-[1.02]",
+    outline: "border border-border hover:bg-muted text-foreground",
+    ghost: "text-muted-foreground hover:text-foreground",
+  }
+
+  if (loading) {
+    return (
+      <button disabled className={cn(baseStyles, variants[variant], className)}>
+        <Loader2 className="w-4 h-4 animate-spin" />
+      </button>
+    )
+  }
+
+  return (
+    <Link 
+      href={user ? "/dashboard" : "/signup"} 
+      className={cn(baseStyles, variants[variant], className)}
+    >
+      {user && !children ? "Go to Dashboard" : content}
+    </Link>
+  )
+}
