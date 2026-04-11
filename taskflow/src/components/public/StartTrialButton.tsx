@@ -20,13 +20,24 @@ export function StartTrialButton({ className, children, variant = 'primary' }: S
   const router = useRouter()
 
   useEffect(() => {
-    async function getUser() {
+    // Initial fetch
+    const getUser = async () => {
       const { data: { user } } = await supabase.auth.getUser()
       setUser(user)
       setLoading(false)
     }
     getUser()
-  }, [])
+
+    // Listen for changes (e.g., login/logout in other tabs or components)
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null)
+      setLoading(false)
+    })
+
+    return () => {
+      subscription.unsubscribe()
+    }
+  }, [supabase.auth])
 
   const content = children || (
     <>

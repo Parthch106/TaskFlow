@@ -27,7 +27,8 @@ export default function LoginPage() {
       setServerError(`Auth Failure: ${error.message}${error.status ? ` (Status: ${error.status})` : ''}`)
       return 
     }
-    router.push('/dashboard')
+    // Use window.location.href for a full refresh and cleaner redirect on Vercel
+    window.location.href = '/dashboard'
   }
 
   async function signInWithGitHub() {
@@ -39,13 +40,13 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center p-6 relative overflow-hidden">
-      {/* Decorative Orbs (Mirroring Landing Area) */}
-      <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-primary/10 blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-blue-500/10 blur-[120px] pointer-events-none" />
+      {/* Decorative Elements (Non-blurry) */}
+      <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-primary/5 rounded-full pointer-events-none" />
+      <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-blue-500/5 rounded-full pointer-events-none" />
 
       <TiltCard className="w-full max-w-lg z-20" maxTilt={3}>
-        <div className="relative p-1 w-full rounded-[2.5rem] bg-gradient-to-b from-white/10 to-transparent border border-white/10 shadow-2xl">
-          <div className="bg-card/90 rounded-[2.3rem] p-8 md:p-12">
+        <div className="relative p-1 w-full rounded-[2.5rem] bg-gradient-to-b from-white/20 to-transparent border border-white/20 shadow-2xl">
+          <div className="bg-card rounded-[2.3rem] p-8 md:p-12 border border-white/5">
             <div className="mb-10 text-center">
               <Link href="/" className="inline-flex items-center justify-center h-12 w-12 rounded-2xl bg-primary shadow-xl shadow-primary/20 mb-6 group transition-transform hover:scale-110">
                 <Zap className="w-6 h-6 text-primary-foreground fill-current" />

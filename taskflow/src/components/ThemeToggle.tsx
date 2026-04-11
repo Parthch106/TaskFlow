@@ -6,7 +6,7 @@ import { useTheme } from 'next-themes'
 import { motion, AnimatePresence } from 'framer-motion'
 
 export function ThemeToggle() {
-  const { theme, setTheme } = useTheme()
+  const { theme, setTheme, resolvedTheme } = useTheme()
   const [mounted, setMounted] = React.useState(false)
   const [transitionIndex, setTransitionIndex] = React.useState(0)
 
@@ -54,7 +54,7 @@ export function ThemeToggle() {
 
 
   const handleToggle = () => {
-    setTheme(theme === 'dark' ? 'light' : 'dark')
+    setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')
     setTransitionIndex((prev) => (prev + 1) % transitions.length)
   }
 
