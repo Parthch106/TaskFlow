@@ -38,8 +38,10 @@ export default function PublicLayout({
         <div className="container mx-auto px-4 md:px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
             <div className="col-span-2 md:col-span-1">
-              <Link href="/" className="flex items-center gap-2 mb-4">
-                <div className="h-5 w-5 rounded bg-primary" />
+              <Link href="/" className="flex items-center gap-2 mb-4 group">
+                <div className="h-8 w-8 transition-transform group-hover:scale-110">
+                  <img src="/logo.png" alt="TaskFlow Logo" className="h-full w-full object-contain" />
+                </div>
                 <span className="font-bold tracking-tight text-lg">TaskFlow</span>
               </Link>
               <p className="text-sm text-muted-foreground max-w-xs">

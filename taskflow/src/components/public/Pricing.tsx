@@ -71,33 +71,45 @@ export function Pricing() {
         />
 
         <div className="mt-16 flex justify-center">
-          <div className="relative flex items-center rounded-full bg-muted p-1 text-center">
+          <div className="relative flex items-center rounded-full bg-muted/50 p-1.5 backdrop-blur-sm border border-border/50">
             <button
               onClick={() => setIsAnnual(false)}
               className={cn(
-                'relative z-10 px-4 py-2 text-sm font-semibold transition-colors duration-200 focus:outline-none',
-                !isAnnual ? 'text-primary-foreground' : 'text-muted-foreground'
+                'relative px-6 py-2 text-sm font-bold transition-colors duration-300 focus:outline-none z-10',
+                !isAnnual ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
               )}
             >
               Monthly
+              {!isAnnual && (
+                <motion.div
+                  layoutId="pricing-pill"
+                  className="absolute inset-0 bg-primary rounded-full -z-10 shadow-lg shadow-primary/20"
+                  transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                />
+              )}
             </button>
             <button
               onClick={() => setIsAnnual(true)}
               className={cn(
-                'relative z-10 px-4 py-2 text-sm font-semibold transition-colors duration-200 focus:outline-none',
-                isAnnual ? 'text-primary-foreground' : 'text-muted-foreground'
+                'relative px-6 py-2 text-sm font-bold transition-colors duration-300 focus:outline-none z-10',
+                isAnnual ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
               )}
             >
-              Annually <span className="text-[10px] text-primary bg-primary/10 px-1 rounded ml-1">-20%</span>
-            </button>
-            <motion.div
-              layout
-              transition={{ type: 'spring', bounce: 0.2, duration: 0.6 }}
-              className={cn(
-                'absolute h-8 rounded-full bg-primary',
-                isAnnual ? 'left-auto right-1 w-[90px]' : 'left-1 w-[80px]'
+              Annually
+              <span className={cn(
+                "ml-1.5 inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider",
+                isAnnual ? "bg-white/20 text-white" : "bg-primary/10 text-primary"
+              )}>
+                -20%
+              </span>
+              {isAnnual && (
+                <motion.div
+                  layoutId="pricing-pill"
+                  className="absolute inset-0 bg-primary rounded-full -z-10 shadow-lg shadow-primary/20"
+                  transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                />
               )}
-            />
+            </button>
           </div>
         </div>
 
@@ -162,7 +174,7 @@ export function Pricing() {
             </motion.div>
           ))}
         </div>
- Broadway      </div>
+      </div>
     </section>
   )
 }

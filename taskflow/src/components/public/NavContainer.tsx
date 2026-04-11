@@ -25,7 +25,13 @@ export function NavContainer({ navLinks }: NavContainerProps) {
         <div className="w-full max-w-[1600px] mx-auto flex h-16 md:h-20 items-center px-4 md:px-12">
           <div className="flex w-full justify-between items-center">
             <Link href="/" className="flex items-center gap-2 md:gap-3 group">
-              <div className="h-6 w-6 md:h-7 md:w-7 rounded-lg bg-primary shadow-xl shadow-primary/30 transition-transform group-hover:scale-110" />
+              <div className="relative h-8 w-8 md:h-9 md:w-9 transition-transform group-hover:scale-110">
+                <img 
+                  src="/logo.png" 
+                  alt="TaskFlow Logo" 
+                  className="h-full w-full object-contain filter drop-shadow-xl shadow-primary/30"
+                />
+              </div>
               <span className="text-xl md:text-2xl font-black tracking-tighter">
                 TaskFlow
               </span>

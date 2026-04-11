@@ -151,19 +151,33 @@ export default function HomePage() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
-                className="h-full p-8 rounded-[2.5rem] bg-primary text-primary-foreground shadow-2xl flex flex-col justify-end group border border-white/10 relative overflow-hidden"
+                className="h-full p-8 rounded-[2.5rem] text-white shadow-2xl flex flex-col justify-end group border border-white/10 relative overflow-hidden"
+                style={{
+                  backgroundImage: 'url(/ai_orchestration_bg.png)',
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                }}
               >
-                 <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] pointer-events-none" />
-                 <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 blur-[100px] group-hover:bg-white/20 transition-all duration-700" />
-                 
-                 <div className="absolute top-8 left-8 p-3 rounded-2xl bg-white/10 backdrop-blur-md relative z-10">
-                    <Sparkles className="w-8 h-8" />
-                 </div>
-                  <div className="relative z-10 pt-4">
-                     <h3 className="text-2xl sm:text-3xl font-black mb-4 tracking-tight leading-tight">AI Project Orchestration</h3>
-                    <p className="text-primary-foreground/80 text-lg max-sm">
-                      Claude AI handles the heavy lifting of project breakdown, planning, and task sequencing.
-                    </p>
+                 {/* Layer 1: global dark veil */}
+                 <div className="absolute inset-0 rounded-[2.5rem] bg-black/40 pointer-events-none" />
+                 {/* Layer 2: strong bottom-to-top gradient where text lives */}
+                 <div className="absolute inset-0 rounded-[2.5rem] bg-gradient-to-t from-black/95 via-black/60 to-transparent pointer-events-none" />
+                 {/* Layer 3: primary tint */}
+                 <div className="absolute inset-0 rounded-[2.5rem] bg-primary/10 mix-blend-multiply pointer-events-none" />
+                 {/* Frosted glass text panel */}
+                 <div className="relative z-10 p-6 rounded-[2rem] bg-black/50 backdrop-blur-md border border-white/10 shadow-2xl">
+                   <div className="p-3 rounded-xl bg-primary/20 border border-primary/30 w-fit mb-4">
+                     <Sparkles className="w-8 h-8 text-primary shadow-glow" />
+                   </div>
+                   <h3
+                     className="text-2xl sm:text-3xl font-black mb-3 tracking-tight leading-tight"
+                     style={{ textShadow: '0 2px 12px rgba(0,0,0,0.9), 0 1px 3px rgba(0,0,0,1)' }}
+                   >
+                     AI Project Orchestration
+                   </h3>
+                   <p className="text-white/90 text-lg leading-relaxed" style={{ textShadow: '0 1px 6px rgba(0,0,0,0.8)' }}>
+                     Claude AI handles the heavy lifting of project breakdown, planning, and task sequencing.
+                   </p>
                  </div>
                  <Zap className="absolute right-0 bottom-0 translate-x-1/4 translate-y-1/4 opacity-10 w-[500px] h-[500px]" />
               </motion.div>
@@ -175,14 +189,32 @@ export default function HomePage() {
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                className="h-full group relative p-8 rounded-[2rem] bg-card border border-border flex flex-col justify-between overflow-hidden shadow-sm"
+                className="h-full group relative p-6 rounded-[2rem] text-white border border-white/10 flex flex-col justify-between overflow-hidden shadow-sm"
+                style={{
+                  backgroundImage: 'url(/security_card_bg.png)',
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                }}
               >
-                <div className="absolute top-0 left-0 w-full h-full opacity-[0.03] pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]" />
+                {/* Layer 1: global dark veil */}
+                <div className="absolute inset-0 rounded-[2rem] bg-black/45 pointer-events-none" />
+                {/* Layer 2: strong bottom-up gradient */}
+                <div className="absolute inset-0 rounded-[2rem] bg-gradient-to-t from-black/95 via-black/55 to-transparent pointer-events-none" />
+                <div className="absolute inset-0 rounded-[2rem] bg-emerald-900/15 mix-blend-multiply pointer-events-none" />
                 
-                <Shield className="w-10 h-10 text-primary relative z-10" />
-                <div className="relative z-10 mt-auto">
-                  <h3 className="text-xl font-bold mb-2 tracking-tight">Secure & Private</h3>
-                  <p className="text-sm text-muted-foreground font-medium">
+                {/* Icon pill */}
+                <div className="relative z-10 self-start p-2.5 rounded-xl bg-black/40 backdrop-blur-sm border border-emerald-500/20">
+                  <Shield className="w-8 h-8 text-emerald-300" />
+                </div>
+                {/* Frosted glass text panel */}
+                <div className="relative z-10 p-4 rounded-xl bg-black/50 backdrop-blur-md border border-white/10">
+                  <h3
+                    className="text-lg font-bold mb-1.5 tracking-tight"
+                    style={{ textShadow: '0 2px 10px rgba(0,0,0,1)' }}
+                  >
+                    Secure & Private
+                  </h3>
+                  <p className="text-sm text-white/85 font-medium leading-relaxed" style={{ textShadow: '0 1px 4px rgba(0,0,0,0.8)' }}>
                     Enterprise security at the atomic level with Supabase RLS.
                   </p>
                 </div>
@@ -196,14 +228,32 @@ export default function HomePage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: 0.1 }}
-                className="h-full group relative p-8 rounded-[2rem] bg-card border border-border flex flex-col justify-between overflow-hidden shadow-sm"
+                className="h-full group relative p-6 rounded-[2rem] text-white border border-white/10 flex flex-col justify-between overflow-hidden shadow-sm"
+                style={{
+                  backgroundImage: 'url(/rbac_card_bg.png)',
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                }}
               >
-                <div className="absolute top-0 left-0 w-full h-full opacity-[0.03] pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/stardust.png')]" />
+                {/* Layer 1: global dark veil */}
+                <div className="absolute inset-0 rounded-[2rem] bg-black/45 pointer-events-none" />
+                {/* Layer 2: strong bottom-up gradient */}
+                <div className="absolute inset-0 rounded-[2rem] bg-gradient-to-t from-black/95 via-black/55 to-transparent pointer-events-none" />
+                <div className="absolute inset-0 rounded-[2rem] bg-amber-900/15 mix-blend-multiply pointer-events-none" />
                 
-                <Users2 className="w-10 h-10 text-primary relative z-10" />
-                <div className="relative z-10 mt-auto">
-                  <h3 className="text-xl font-bold mb-2 tracking-tight">Granular RBAC</h3>
-                  <p className="text-sm text-muted-foreground font-medium">
+                {/* Icon pill */}
+                <div className="relative z-10 self-start p-2.5 rounded-xl bg-black/40 backdrop-blur-sm border border-amber-500/20">
+                  <Users2 className="w-8 h-8 text-amber-300" />
+                </div>
+                {/* Frosted glass text panel */}
+                <div className="relative z-10 p-4 rounded-xl bg-black/50 backdrop-blur-md border border-white/10">
+                  <h3
+                    className="text-lg font-bold mb-1.5 tracking-tight"
+                    style={{ textShadow: '0 2px 10px rgba(0,0,0,1)' }}
+                  >
+                    Granular RBAC
+                  </h3>
+                  <p className="text-sm text-white/85 font-medium leading-relaxed" style={{ textShadow: '0 1px 4px rgba(0,0,0,0.8)' }}>
                     Total control over who can see, edit, and orchestrate.
                   </p>
                 </div>
@@ -217,27 +267,42 @@ export default function HomePage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: 0.2 }}
-                className="h-full group relative p-10 rounded-[2.5rem] bg-muted/30 border border-border flex flex-col md:flex-row items-center gap-12 overflow-hidden"
+                className="h-full group relative p-10 rounded-[2.5rem] text-white border border-white/10 flex flex-col md:flex-row items-center gap-12 overflow-hidden"
+                style={{
+                  backgroundImage: 'url(/analytics_card_bg.png)',
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center top',
+                }}
               >
-                <div className="absolute inset-0 opacity-[0.02] pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/grid.png')]" />
-                <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-primary/5 blur-[100px] group-hover:bg-primary/10 transition-all duration-700" />
+                {/* Layer 1: global dark veil */}
+                <div className="absolute inset-0 rounded-[2.5rem] bg-black/50 pointer-events-none" />
+                {/* Layer 2: left-to-right gradient (text is on the left) */}
+                <div className="absolute inset-0 rounded-[2.5rem] bg-gradient-to-r from-black/90 via-black/60 to-black/30 pointer-events-none" />
+                <div className="absolute inset-0 rounded-[2.5rem] bg-indigo-900/15 mix-blend-multiply pointer-events-none" />
+                <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-primary/10 blur-[100px] group-hover:bg-primary/20 transition-all duration-700" />
                 
-                <div className="flex-1 text-center md:text-left relative z-10">
-                  <BarChart3 className="w-12 h-12 text-primary mb-6 mx-auto md:mx-0" />
-                  <h3 className="text-3xl font-black mb-4 tracking-tight">Deep Analytics</h3>
-                  <p className="text-muted-foreground text-lg font-medium leading-relaxed max-w-md">
+                {/* Frosted glass text panel */}
+                <div className="flex-1 text-center md:text-left relative z-10 p-6 rounded-2xl bg-black/40 backdrop-blur-md border border-white/10">
+                  <BarChart3 className="w-10 h-10 text-indigo-300 mb-4 mx-auto md:mx-0" />
+                  <h3
+                    className="text-2xl font-black mb-3 tracking-tight"
+                    style={{ textShadow: '0 2px 12px rgba(0,0,0,0.9)' }}
+                  >
+                    Deep Analytics
+                  </h3>
+                  <p className="text-white/90 text-base font-medium leading-relaxed max-w-md" style={{ textShadow: '0 1px 6px rgba(0,0,0,0.7)' }}>
                     Real-time PostHog analytics integrated into every dashboard pulse.
                   </p>
                 </div>
                 
-                <div className="flex-1 w-full h-56 bg-background/50 backdrop-blur border border-white/5 rounded-[2rem] p-8 flex items-end gap-3 hover:bg-background transition-all duration-500 relative z-10 shadow-inner overflow-hidden">
+                <div className="flex-1 w-full h-56 bg-black/30 backdrop-blur border border-white/10 rounded-[2rem] p-8 flex items-end gap-3 hover:bg-black/40 transition-all duration-500 relative z-10 shadow-inner overflow-hidden">
                    {[40, 70, 45, 90, 65, 80, 55, 95].map((h, i) => (
                      <motion.div 
                        key={i} 
                        initial={{ height: 0 }}
                        whileInView={{ height: `${h}%` }}
                        transition={{ delay: 0.5 + i * 0.05, duration: 0.8 }}
-                       className="flex-1 bg-gradient-to-t from-primary/40 to-primary/10 rounded-t-lg" 
+                       className="flex-1 bg-gradient-to-t from-indigo-400/60 to-indigo-400/20 rounded-t-lg" 
                      />
                    ))}
                 </div>
