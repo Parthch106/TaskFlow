@@ -1,6 +1,11 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { MonitoringDashboard } from '@/components/dashboard/MonitoringDashboard'
+import dynamic from 'next/dynamic'
+import DashboardLoading from '../loading'
+
+const MonitoringDashboard = dynamic(() => import('@/components/dashboard/MonitoringDashboard').then(mod => mod.MonitoringDashboard), {
+  loading: () => <DashboardLoading />
+})
 
 export default async function MonitoringPage() {
   const supabase = await createClient()

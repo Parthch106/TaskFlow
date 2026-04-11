@@ -1,6 +1,11 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { TaskList } from '@/components/dashboard/TaskList'
+import dynamic from 'next/dynamic'
+import DashboardLoading from '../loading'
+
+const TaskList = dynamic(() => import('@/components/dashboard/TaskList').then(mod => mod.TaskList), {
+  loading: () => <DashboardLoading />
+})
 
 export default async function TasksPage() {
   const supabase = await createClient()
@@ -19,5 +24,4 @@ export default async function TasksPage() {
     .order('created_at', { ascending: false })
 
   return <TaskList initialTasks={tasks || []} userProfile={profile} />
-
 }

@@ -1,6 +1,11 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { ProjectList } from '@/components/dashboard/ProjectList'
+import dynamic from 'next/dynamic'
+import DashboardLoading from '../loading'
+
+const ProjectList = dynamic(() => import('@/components/dashboard/ProjectList').then(mod => mod.ProjectList), {
+  loading: () => <DashboardLoading />
+})
 
 export default async function ProjectsPage() {
   const supabase = await createClient()

@@ -1,7 +1,6 @@
 import OpenAI from 'openai'
 import { createClient } from '@/lib/supabase/server'
 
-// Initialize OpenAI to point to GitHub Models Inference
 const client = new OpenAI({ 
   apiKey: process.env.GITHUB_TOKEN || '',
   baseURL: "https://models.inference.ai.azure.com"
@@ -11,24 +10,48 @@ export async function POST(request: Request) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   
-  if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
-  
   try {
-    const { message, history } = await request.json()
+    const { message, history, context } = await request.json()
+    
+    // Determine the system narrative based on auth state
+    let systemPrompt = ''
+    
+    if (!user) {
+      systemPrompt = `You are the TaskFlow Public Guide. Your mission is to assist website visitors and explain the platform's features.
+      Key Features to highlight:
+      - AI Project Orchestration: Claude AI breaks down complex goals into structured roadmaps.
+      - Granular RBAC: Enterprise-grade permission control.
+      - Deep Analytics: Real-time insights into team productivity.
+      - Security: Atomic-level data privacy with Supabase RLS.
+      
+      Tone: Professional, high-tech, welcoming, and concise. Use markdown for layouted output (bolding, lists). 
+      If asked about pricing, suggest they start a free trial.`
+    } else {
+      const summary = context || {}
+      systemPrompt = `You are the TaskFlow Mission Assistant. You are currently assisting an authenticated operational agent.
+      Current Tactical Intel:
+      - Total Projects: ${summary.projectCount || 0}
+      - Total Tasks: ${summary.taskCount || 0}
+      - Next Deadline: ${summary.nextDeadline || 'None detected'}
+      - Role: ${summary.role || 'Agent'}
+      
+      Your goal is to assist with project management, workload analysis, and deadline tracking.
+      Use the provided tactical intel to give personalized advice. 
+      Format your responses for high readability:
+      - Use **Markdown Tables** for listing tasks or deadlines.
+      - Use **Bold Headers** for sections.
+      - Use **Code Blocks** (monospaced) for technical data points.
+      
+      Keep it tactical, precise, and encouraging.`
+    }
     
     const messages = [
-      {
-        role: 'system',
-        content: 'You are an intelligent project management assistant for TaskFlow. You help employers and employees manage projects, tasks, and productivity. Be concise, professional, and helpful. Use markdown for formatting.'
-      },
+      { role: 'system', content: systemPrompt },
       ...history.map((h: any) => ({
         role: h.role,
         content: h.content
       })),
-      {
-        role: 'user',
-        content: message
-      }
+      { role: 'user', content: message }
     ]
 
     const response = await client.chat.completions.create({
@@ -39,7 +62,6 @@ export async function POST(request: Request) {
     })
 
     const text = response.choices[0].message.content || ''
-    
     return Response.json({ response: text })
   } catch(error: any) {
     console.error('AI Chat Error:', error)

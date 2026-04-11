@@ -61,7 +61,7 @@ export function Header({ onMenuToggle, isMobileMenuOpen }: HeaderProps) {
 
   const handleLogout = async () => {
     await supabase.auth.signOut()
-    router.push('/')
+    window.location.href = '/'
   }
 
   // Generate dynamic breadcrumbs

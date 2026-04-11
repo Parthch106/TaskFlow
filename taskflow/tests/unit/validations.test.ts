@@ -34,7 +34,8 @@ describe('Tactical Feedback Schema Validation', () => {
     const result = createFeedbackSchema.safeParse(invalidData)
     expect(result.success).toBe(false)
     if (!result.success) {
-      expect(result.error.flatten().fieldErrors.recipient_id[0]).toContain('Tactical Error')
+      const fieldErrors = result.error.flatten().fieldErrors;
+      expect(fieldErrors.recipient_id?.[0]).toContain('Tactical Error')
     }
   })
 
