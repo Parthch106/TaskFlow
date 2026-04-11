@@ -16,7 +16,10 @@ import {
   Play,
   Send,
   Check,
-  RotateCcw
+  RotateCcw,
+  User,
+  Filter,
+  ChevronDown
 } from 'lucide-react'
 import { TaskModal } from '@/components/dashboard/TaskModal'
 import { useRouter } from 'next/navigation'
@@ -28,14 +31,16 @@ import { ContributionHeatmap } from '@/components/ui/platform/ContributionHeatma
 interface TaskListProps {
   initialTasks: any[]
   userProfile?: any
+  projects?: any[]
 }
 
-export function TaskList({ initialTasks, userProfile }: TaskListProps) {
+export function TaskList({ initialTasks, userProfile, projects }: TaskListProps) {
   const [tasks, setTasks] = useState(initialTasks)
   const [selectedTask, setSelectedTask] = useState<any>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [updatingId, setUpdatingId] = useState<string | null>(null)
+  const [filterProjectId, setFilterProjectId] = useState<string>('all')
   const router = useRouter()
 
   // Sync state if server data arrives (e.g. after creating a task)
@@ -61,13 +66,18 @@ export function TaskList({ initialTasks, userProfile }: TaskListProps) {
   // Group tasks by project
   const groupedTasks = useMemo(() => {
     const groups: Record<string, any[]> = {}
-    tasks.forEach(task => {
+    
+    const filteredTasks = filterProjectId === 'all' 
+      ? tasks 
+      : tasks.filter(task => task.project_id === filterProjectId || task.project?.id === filterProjectId)
+
+    filteredTasks.forEach(task => {
       const projectName = task.project?.name || 'Unassigned Targets'
       if (!groups[projectName]) groups[projectName] = []
       groups[projectName].push(task)
     })
     return groups
-  }, [tasks])
+  }, [tasks, filterProjectId])
 
   const getStatusIcon = (status: string) => {
     switch(status) {
@@ -139,12 +149,55 @@ export function TaskList({ initialTasks, userProfile }: TaskListProps) {
           <h1 className="text-4xl font-black tracking-tighter text-foreground mb-2 text-glow">TACTICAL Operations</h1>
           <p className="text-muted-foreground font-medium italic">Monitor mission progress and historical activity metrics.</p>
         </div>
-        <button 
-          onClick={handleCreate}
-          className="group flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest transition-all shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98]"
-        >
-          <Plus className="w-4 h-4 transition-transform group-hover:rotate-90" /> Deploy Mission
-        </button>
+        <div className="flex items-center gap-3">
+          <DropdownMenu.Root>
+            <DropdownMenu.Trigger asChild>
+              <button className="flex items-center gap-3 px-5 py-3 bg-card/30 backdrop-blur-md border border-border rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground hover:bg-muted/50 transition-all group">
+                <Filter className="w-3.5 h-3.5 text-primary" />
+                <span>
+                  {filterProjectId === 'all' 
+                    ? 'All Strategic Targets' 
+                    : projects?.find(p => p.id === filterProjectId)?.name || 'Filtered Mission'}
+                </span>
+                <ChevronDown className="w-3.5 h-3.5 transition-transform group-data-[state=open]:rotate-180" />
+              </button>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content className="min-w-[240px] bg-card border border-border rounded-2xl p-1.5 shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in duration-200" sideOffset={8} align="end">
+                <DropdownMenu.Item 
+                  onClick={() => setFilterProjectId('all')}
+                  className={cn(
+                    "flex items-center gap-2 px-3 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl outline-none cursor-pointer transition-all",
+                    filterProjectId === 'all' ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                  )}
+                >
+                  <Target className="w-3.5 h-3.5" /> All Strategic Targets
+                </DropdownMenu.Item>
+                <DropdownMenu.Separator className="h-px bg-border my-1.5" />
+                <div className="px-3 py-2 text-[8px] font-black text-muted-foreground/40 uppercase tracking-[0.2em]">Select Mission</div>
+                {projects?.map((project) => (
+                  <DropdownMenu.Item 
+                    key={project.id}
+                    onClick={() => setFilterProjectId(project.id)}
+                    className={cn(
+                      "flex items-center gap-2 px-3 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl outline-none cursor-pointer transition-all mt-0.5",
+                      filterProjectId === project.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                    )}
+                  >
+                    <FolderKanban className="w-3.5 h-3.5" /> {project.name}
+                  </DropdownMenu.Item>
+                ))}
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
+
+          <button 
+            onClick={handleCreate}
+            className="group flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest transition-all shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98]"
+          >
+            <Plus className="w-4 h-4 transition-transform group-hover:rotate-90" /> Deploy Mission
+          </button>
+        </div>
       </div>
 
       {/* Mission Activity Heatmap */}
@@ -185,12 +238,30 @@ export function TaskList({ initialTasks, userProfile }: TaskListProps) {
                             {task.title}
                           </h3>
                           <div className="flex items-center gap-4">
-                            {task.assignee?.full_name && (
-                              <div className="flex items-center gap-1.5 font-bold uppercase tracking-widest text-[9px] text-muted-foreground/60">
-                                <Target className="w-3 h-3" />
-                                <span>Agent: {task.assignee.full_name}</span>
+                          <div className="flex items-center gap-4 mt-3">
+                            {task.assignee?.full_name ? (
+                              <div className="flex items-center gap-3">
+                                <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 overflow-hidden flex items-center justify-center text-[10px] font-black text-primary shadow-inner">
+                                  {task.assignee.avatar_url ? (
+                                    <img src={task.assignee.avatar_url} alt="Agent" className="w-full h-full object-cover" />
+                                  ) : (
+                                    task.assignee.full_name.charAt(0)
+                                  )}
+                                </div>
+                                <div className="flex flex-col">
+                                  <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Assigned Agent</span>
+                                  <span className="text-[11px] font-bold text-foreground/80">{task.assignee.full_name}</span>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="flex items-center gap-2 group/assign cursor-pointer">
+                                <div className="w-8 h-8 rounded-lg bg-muted border border-dashed border-border flex items-center justify-center text-muted-foreground/40 group-hover/assign:border-primary/50 group-hover/assign:text-primary transition-all">
+                                  <User className="w-4 h-4" />
+                                </div>
+                                <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/40 group-hover/assign:text-primary transition-all underline decoration-dashed underline-offset-4">Open Slot</span>
                               </div>
                             )}
+                          </div>
                           </div>
                         </div>
                       </div>

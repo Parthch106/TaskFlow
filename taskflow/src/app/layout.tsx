@@ -21,6 +21,8 @@ import { PostHogProvider } from "@/lib/posthog";
 import { PostHogPageView } from "@/components/PostHogPageView";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Suspense } from "react";
+import { FloatingAIChatbot } from "@/components/ui/platform/FloatingAIChatbot";
+import { Toaster } from "@/components/ui/platform/Toaster";
 
 export default function RootLayout({
   children,
@@ -45,6 +47,8 @@ export default function RootLayout({
             disableTransitionOnChange
           >
             {children}
+            <FloatingAIChatbot />
+            <Toaster />
           </ThemeProvider>
         </PostHogProvider>
       </body>

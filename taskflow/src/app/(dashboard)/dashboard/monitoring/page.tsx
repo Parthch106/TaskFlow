@@ -24,13 +24,8 @@ export default async function MonitoringPage() {
     redirect('/dashboard')
   }
 
-  // Fetch all members (employees)
+  // Fetch all members (employees) - now global for all authenticated managers/admins
   let query = supabase.from('profiles').select('id, full_name, email, role, avatar_url, team:teams(name)')
-  
-  // If manager, only their team
-  if (profile.role === 'manager' && profile.team_id) {
-    query = query.eq('team_id', profile.team_id)
-  }
   
   const { data: employees } = await query.eq('role', 'member')
 

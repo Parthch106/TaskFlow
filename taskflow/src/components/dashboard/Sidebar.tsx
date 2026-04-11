@@ -38,7 +38,7 @@ export function Sidebar({ profile, user, handleLogout, onClose }: SidebarProps) 
     ...((profile?.role === 'admin' || profile?.role === 'manager') 
       ? [{ name: 'Monitoring', href: '/dashboard/monitoring', icon: Activity }] 
       : []),
-    ...(profile?.role === 'admin' ? [{ name: 'Team', href: '/dashboard/team', icon: Users }] : []),
+    { name: 'Personnel', href: '/dashboard/team', icon: Users },
     { name: 'Settings', href: '/dashboard/settings', icon: Settings },
   ]
 
@@ -114,8 +114,12 @@ export function Sidebar({ profile, user, handleLogout, onClose }: SidebarProps) 
         )}
 
         <div className="flex items-center gap-3 p-3 rounded-2xl bg-white/5 border border-transparent hover:border-white/10 transition-all duration-300">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/20 to-purple-500/20 border border-primary/30 flex items-center justify-center text-primary font-black text-sm shadow-inner uppercase">
-            {profile?.full_name?.charAt(0) || user?.email?.charAt(0) || '?'}
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/20 to-purple-500/20 border border-primary/30 flex items-center justify-center text-primary font-black text-sm shadow-inner uppercase overflow-hidden">
+            {profile?.avatar_url ? (
+              <img src={profile.avatar_url} alt="Profile" className="w-full h-full object-cover" />
+            ) : (
+              profile?.full_name?.charAt(0) || user?.email?.charAt(0) || '?'
+            )}
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-xs font-black text-foreground truncate uppercase tracking-widest">{profile?.full_name || 'MEMBER'}</p>

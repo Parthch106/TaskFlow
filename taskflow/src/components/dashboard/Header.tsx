@@ -159,8 +159,12 @@ export function Header({ onMenuToggle, isMobileMenuOpen }: HeaderProps) {
               isProfileOpen ? "border-primary bg-primary/5 shadow-lg shadow-primary/10" : "border-border/50 bg-muted/30 hover:border-border"
             )}
           >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary via-purple-500 to-indigo-600 flex items-center justify-center text-white font-black text-sm shadow-xl border border-white/10 uppercase">
-              {profile?.full_name?.charAt(0) || user?.email?.charAt(0) || '?'}
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary via-purple-500 to-indigo-600 flex items-center justify-center text-white font-black text-sm shadow-xl border border-white/10 uppercase overflow-hidden">
+              {profile?.avatar_url ? (
+                <img src={profile.avatar_url} alt="Profile" className="w-full h-full object-cover" />
+              ) : (
+                profile?.full_name?.charAt(0) || user?.email?.charAt(0) || '?'
+              )}
             </div>
             <div className="hidden lg:block text-left">
               <p className="text-[10px] font-black text-foreground uppercase tracking-widest leading-none mb-1">

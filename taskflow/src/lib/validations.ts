@@ -35,17 +35,30 @@ const projectBaseSchema = z.object({
   description: z.string().optional(),
   color: z.string().regex(/^#[0-9A-F]{6}$/i, 'Invalid color hex'),
   status: z.enum(['active', 'archived', 'completed']),
-  team_id: z.string().uuid('Invalid team ID').optional(),
-  tech_stack: z.array(z.string()).optional(),
-  repository_url: z.string().url('Invalid URL').optional().or(z.literal('')),
-  start_date: z.string().optional(),
-  end_date: z.string().optional(),
+  team_id: z.preprocess(
+    (val) => {
+      if (typeof val !== 'string' || val === '' || val === 'null' || val === 'undefined') return null;
+      // Basic UUID regex check to avoid breaking the uuid() refinement
+      const isUuid = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$/.test(val);
+      return isUuid ? val : null;
+    },
+    z.string().uuid('Invalid team ID').optional().nullable()
+  ),
+  tech_stack: z.preprocess(
+    (val) => (typeof val === 'string' ? val.split(',').map((s) => s.trim()).filter(Boolean) : val),
+    z.array(z.string())
+  ).optional().default([]),
+  repository_url: z.preprocess(
+    (val) => (val === '' ? null : val),
+    z.string().url('Invalid URL').optional().nullable()
+  ),
+  start_date: z.string().optional().nullable(),
+  end_date: z.string().optional().nullable(),
 })
 
 export const createProjectSchema = projectBaseSchema.extend({
   color: projectBaseSchema.shape.color.default('#6366f1'),
   status: projectBaseSchema.shape.status.default('active'),
-  tech_stack: z.array(z.string()).default([]),
 })
 
 export const updateProjectSchema = projectBaseSchema.partial()

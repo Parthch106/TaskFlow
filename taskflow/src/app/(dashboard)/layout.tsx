@@ -21,7 +21,7 @@ import { createClient } from '@/lib/supabase/client'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { PageTransition } from '@/components/PageTransition'
-import { FloatingAIChatbot } from '@/components/ui/platform/FloatingAIChatbot'
+
 import { Header } from '@/components/dashboard/Header'
 import { cn } from '@/lib/utils'
 
@@ -99,8 +99,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <PageTransition>
             {children}
           </PageTransition>
-          
-          <FloatingAIChatbot />
         </div>
       </main>
     </div>

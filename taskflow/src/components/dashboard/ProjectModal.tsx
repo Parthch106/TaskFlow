@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { X, Loader2, Type, AlignLeft, Palette, LayoutGrid, Folder, Sparkles, ExternalLink } from 'lucide-react'
-import { useForm } from 'react-hook-form'
+import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { createProjectSchema } from '@/lib/validations'
 import { z } from 'zod'
@@ -11,6 +11,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useRouter } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import { createClient } from '@/lib/supabase/client'
+import { DatePicker } from '@/components/ui/DatePicker'
+import { useToast } from '@/hooks/use-toast'
 
 interface ProjectFormValues {
   name: string
@@ -44,21 +46,23 @@ interface ProjectModalProps {
 
 export function ProjectModal({ project, isOpen, onClose, onSuccess }: ProjectModalProps) {
   const [loading, setLoading] = useState(false)
-  const [serverError, setServerError] = useState<string | null>(null)
   const [userProfile, setUserProfile] = useState<any>(null)
   const [teams, setTeams] = useState<any[]>([])
   const router = useRouter()
+  const { toast } = useToast()
   const supabase = createClient()
 
   const {
     register,
     handleSubmit,
     setValue,
+    control,
     watch,
     reset,
     formState: { errors }
   } = useForm<ProjectFormValues>({
     resolver: zodResolver(createProjectSchema) as any,
+    shouldFocusError: false,
     defaultValues: {
       name: project?.name || '',
       description: project?.description || '',
@@ -129,15 +133,15 @@ export function ProjectModal({ project, isOpen, onClose, onSuccess }: ProjectMod
 
   const onSubmit = async (values: any) => {
     setLoading(true)
-    setServerError(null)
 
     try {
       const payload = {
         ...values,
-        tech_stack: typeof values.tech_stack === 'string' 
-          ? values.tech_stack.split(',').map((s: string) => s.trim()).filter(Boolean)
-          : values.tech_stack,
-        team_id: values.team_id || userProfile?.team_id
+        team_id: values.team_id || userProfile?.team_id,
+        // Transform empty strings to null for technical compliance
+        start_date: values.start_date || null,
+        end_date: values.end_date || null,
+        repository_url: values.repository_url || null
       }
 
       const url = project ? `/api/projects/${project.id}` : '/api/projects'
@@ -154,11 +158,21 @@ export function ProjectModal({ project, isOpen, onClose, onSuccess }: ProjectMod
         throw new Error(result.error || 'Something went wrong')
       }
 
+      toast({
+        title: project ? 'Mission Refined' : 'Mission Established',
+        description: `Strategic parameters for "${values.name}" have been successfully synchronized.`,
+        variant: 'success'
+      })
+
       onSuccess()
       onClose()
       router.refresh()
     } catch (err: any) {
-      setServerError(err.message)
+      toast({
+        title: 'Operational Failure',
+        description: err.message,
+        variant: 'destructive'
+      })
     } finally {
       setLoading(false)
     }
@@ -167,12 +181,15 @@ export function ProjectModal({ project, isOpen, onClose, onSuccess }: ProjectMod
   const handleAISuggestion = async () => {
     const description = watch('description')
     if (!description) {
-      setServerError('Please provide a brief mission briefing first for AI to analyze.')
+      toast({
+        title: 'Input Required',
+        description: 'Please provide a brief mission briefing first for AI to analyze.',
+        variant: 'destructive'
+      })
       return
     }
 
     setLoading(true)
-    setServerError(null)
     try {
       const res = await fetch('/api/ai/suggest-project', {
         method: 'POST',
@@ -186,11 +203,34 @@ export function ProjectModal({ project, isOpen, onClose, onSuccess }: ProjectMod
       setValue('description', suggestion.description)
       setValue('tech_stack', suggestion.tech_stack.join(', '))
       setValue('color', suggestion.color || '#6366f1')
+      
+      toast({
+        title: 'Intelligence Brief Integrated',
+        description: 'New mission parameters have been suggested by the AI.',
+        variant: 'indigo'
+      })
     } catch (err: any) {
-      setServerError(err.message)
+      toast({
+        title: 'Intelligence Error',
+        description: err.message,
+        variant: 'destructive'
+      })
     } finally {
       setLoading(false)
     }
+  }
+
+  const onFormError = (validationErrors: any) => {
+    console.log('Validation Attempt Failed:', validationErrors)
+    const errorMessages = Object.entries(validationErrors)
+      .map(([field, err]: [string, any]) => `${field}: ${err.message}`)
+      .join(', ')
+
+    toast({
+      title: 'Validation Error',
+      description: errorMessages || 'Please check the mission parameters.',
+      variant: 'destructive',
+    })
   }
 
 
@@ -232,20 +272,15 @@ export function ProjectModal({ project, isOpen, onClose, onSuccess }: ProjectMod
                       </Dialog.Close>
                     </div>
 
-                    {serverError && (
-                      <div className="p-3 mb-6 bg-red-500/10 border border-red-500/20 rounded-xl text-red-500 text-[10px] font-black uppercase tracking-widest text-center">
-                        {serverError}
-                      </div>
-                    )}
-
-                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+                    <form onSubmit={handleSubmit(onSubmit, onFormError)} className="space-y-6">
                       {/* Name */}
                       <div className="space-y-1.5">
-                        <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/70 ml-1">Mission Identifier</label>
+                        <label htmlFor="mission-name" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/70 ml-1">Mission Identifier</label>
                         <div className="relative group">
                           <Type className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                           <input
                             {...register('name')}
+                            id="mission-name"
                             placeholder="e.g. Operation Overlord..."
                             className={`w-full pl-12 pr-4 py-3.5 bg-muted/30 border ${errors.name ? 'border-red-500' : 'border-border'} rounded-2xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all placeholder:text-muted-foreground/30 font-bold text-sm`}
                           />
@@ -256,7 +291,7 @@ export function ProjectModal({ project, isOpen, onClose, onSuccess }: ProjectMod
                       {/* Description */}
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between">
-                          <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/70 ml-1">Mission Briefing</label>
+                          <label htmlFor="mission-briefing" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/70 ml-1">Mission Briefing</label>
                           {!project && (
                             <button
                               type="button"
@@ -272,6 +307,7 @@ export function ProjectModal({ project, isOpen, onClose, onSuccess }: ProjectMod
                           <AlignLeft className="absolute left-4 top-4 w-4 h-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                           <textarea
                             {...register('description')}
+                            id="mission-briefing"
                             placeholder="State the primary objective..."
                             rows={3}
                             className={`w-full pl-12 pr-4 py-3.5 bg-muted/30 border ${errors.description ? 'border-red-500' : 'border-border'} rounded-2xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all placeholder:text-muted-foreground/30 font-medium text-sm resize-none`}
@@ -306,23 +342,31 @@ export function ProjectModal({ project, isOpen, onClose, onSuccess }: ProjectMod
                       </div>
 
                       {/* Dates */}
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/70 ml-1">Start Date</label>
-                          <input
-                            type="date"
-                            {...register('start_date')}
-                            className="w-full px-4 py-3.5 bg-muted/30 border border-border rounded-2xl outline-none font-bold text-sm"
-                          />
-                        </div>
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/70 ml-1">End Date</label>
-                          <input
-                            type="date"
-                            {...register('end_date')}
-                            className="w-full px-4 py-3.5 bg-muted/30 border border-border rounded-2xl outline-none font-bold text-sm"
-                          />
-                        </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <Controller
+                          control={control}
+                          name="start_date"
+                          render={({ field }) => (
+                            <DatePicker
+                              label="Mission Start Date"
+                              date={field.value ? new Date(field.value) : null}
+                              onChange={(d) => field.onChange(d ? d.toISOString() : null)}
+                              placeholder="Deployment date..."
+                            />
+                          )}
+                        />
+                        <Controller
+                          control={control}
+                          name="end_date"
+                          render={({ field }) => (
+                            <DatePicker
+                              label="Project Deadline"
+                              date={field.value ? new Date(field.value) : null}
+                              onChange={(d) => field.onChange(d ? d.toISOString() : null)}
+                              placeholder="Operational end..."
+                            />
+                          )}
+                        />
                       </div>
 
                       {/* Color Palette */}
@@ -370,14 +414,16 @@ export function ProjectModal({ project, isOpen, onClose, onSuccess }: ProjectMod
                         </div>
 
                         <div className="space-y-1.5">
-                          <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/70 ml-1">Assigned Team</label>
+                          <label htmlFor="mission-team" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/70 ml-1">Assigned Team</label>
                           <div className="relative group">
                             <Folder className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                             {(userProfile?.role === 'admin' || userProfile?.role === 'manager') ? (
                               <select
                                 {...register('team_id')}
+                                id="mission-team"
                                 className="w-full pl-12 pr-4 py-3.5 bg-muted/30 border border-border rounded-2xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-bold text-sm appearance-none"
                               >
+                                <option value="">Unassigned / Personal</option>
                                 {teams.map((t) => (
                                   <option key={t.id} value={t.id}>{t.name}</option>
                                 ))}

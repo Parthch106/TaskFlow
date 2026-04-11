@@ -54,7 +54,8 @@ export function ThemeToggle() {
 
 
   const handleToggle = () => {
-    setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')
+    const nextTheme = resolvedTheme === 'dark' ? 'light' : 'dark'
+    setTheme(nextTheme)
     setTransitionIndex((prev) => (prev + 1) % transitions.length)
   }
 
@@ -65,6 +66,7 @@ export function ThemeToggle() {
   }
 
   const currentVariant = transitions[transitionIndex]
+  const isDark = resolvedTheme === 'dark'
 
   return (
     <button
@@ -74,17 +76,16 @@ export function ThemeToggle() {
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
-          key={(theme || 'system') + transitionIndex}
-
+          key={(resolvedTheme || 'theme') + transitionIndex}
           initial={currentVariant.initial}
           animate={currentVariant.animate}
           exit={currentVariant.exit}
           transition={currentVariant.transition}
         >
-          {theme === 'dark' ? (
-            <Moon className="h-[1.2rem] w-[1.2rem]" />
+          {isDark ? (
+            <Moon className="h-[1.2rem] w-[1.2rem] text-primary" />
           ) : (
-            <Sun className="h-[1.2rem] w-[1.2rem]" />
+            <Sun className="h-[1.2rem] w-[1.2rem] text-amber-500" />
           )}
         </motion.div>
       </AnimatePresence>

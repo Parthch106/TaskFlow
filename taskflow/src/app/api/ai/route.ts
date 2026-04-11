@@ -27,7 +27,26 @@ export async function POST(request: Request) {
       messages: [
         {
           role: 'system',
-          content: 'You are a project management assistant. When given a project goal, return a JSON array of task objects with fields: title, description, priority (low/medium/high/urgent), and estimated_hours. Avoid wrapping in json markdown blocks. ONLY OUTPUT RAW JSON ARRAY.'
+          content: `You are a strategic project management intelligence engine for "TaskFlow". 
+          When given a project goal, return a JSON object with this exact structure:
+          {
+            "report": "A detailed markdown-formatted executive summary of the project strategy, including architecture suggestions and potential risks.",
+            "metrics": {
+              "complexity": "Low/Medium/High",
+              "estimated_total_hours": number,
+              "risk_level": "Safe/Moderate/Critical"
+            },
+            "tasks": [
+              {
+                "title": "Clear concise title",
+                "description": "Tactical details",
+                "priority": "low/medium/high/urgent",
+                "estimated_hours": number,
+                "upgrade_recommendation": "A specific technical suggestion or potential upgrade for this task (e.g., 'Use TanStack Query for caching' or 'Implement rate limiting here')."
+              }
+            ]
+          }
+          Ensure the report is professional and formatted with markdown headers but NO code blocks inside the JSON string. ONLY OUTPUT RAW JSON.`
         },
         {
           role: 'user',
@@ -35,16 +54,16 @@ export async function POST(request: Request) {
         }
       ],
       temperature: 0.1,
-      max_tokens: 1024,
+      max_tokens: 2048,
     })
 
     const text = response.choices[0].message.content || ''
     
     // Robust parsing for common LLM outputs
-    const jsonMatch = text.match(/\[[\s\S]*\]/)
-    const tasks = jsonMatch ? JSON.parse(jsonMatch[0]) : JSON.parse(text)
+    const jsonMatch = text.match(/\{[\s\S]*\}/)
+    const result = jsonMatch ? JSON.parse(jsonMatch[0]) : JSON.parse(text)
     
-    return Response.json({ tasks })
+    return Response.json(result)
   } catch(error: any) {
     console.error('AI Error:', error)
     return Response.json({ error: error.message }, { status: 500 })

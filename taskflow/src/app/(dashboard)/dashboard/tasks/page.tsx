@@ -20,8 +20,13 @@ export default async function TasksPage() {
 
   const { data: tasks } = await supabase
     .from('tasks')
-    .select('*, project:projects(name), assignee:profiles!tasks_assignee_id_fkey(id,full_name,avatar_url)')
+    .select('*, project:projects(id, name), assignee:profiles!tasks_assignee_id_fkey(id,full_name,avatar_url)')
     .order('created_at', { ascending: false })
 
-  return <TaskList initialTasks={tasks || []} userProfile={profile} />
+  const { data: projects } = await supabase
+    .from('projects')
+    .select('id, name')
+    .order('name')
+
+  return <TaskList initialTasks={tasks || []} userProfile={profile} projects={projects || []} />
 }
