@@ -35,14 +35,16 @@ const item = {
   show: { opacity: 1, y: 0 }
 }
 
+import { useDashboard } from '@/components/dashboard/DashboardProvider'
+
 export default function DashboardPage() {
+  const { user } = useDashboard()
   const [data, setData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const supabase = createClient()
 
   useEffect(() => {
     async function fetchData() {
-      const { data: { user } } = await supabase.auth.getUser()
       if (!user) return
 
       // Get user profile first for team context

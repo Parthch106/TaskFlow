@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { LogOut, LayoutDashboard } from 'lucide-react'
+import { AuthChangeEvent, Session } from '@supabase/supabase-js'
 
 export function AuthActions() {
   const [user, setUser] = useState<any>(null)
@@ -20,7 +21,7 @@ export function AuthActions() {
     }
     getUser()
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event: AuthChangeEvent, session: Session | null) => {
       setUser(session?.user || null)
     })
 

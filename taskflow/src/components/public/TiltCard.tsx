@@ -1,11 +1,10 @@
 'use client'
 
 import React, { useRef, useState } from 'react'
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
+import { HTMLMotionProps, motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
 
-interface TiltCardProps {
+interface TiltCardProps extends HTMLMotionProps<"div"> {
   children: React.ReactNode
-  className?: string
   maxTilt?: number
   glowColor?: string
 }
@@ -14,7 +13,8 @@ export function TiltCard({
   children, 
   className = "", 
   maxTilt = 10,
-  glowColor = "rgba(129, 140, 248, 0.15)"
+  glowColor = "rgba(129, 140, 248, 0.15)",
+  ...motionProps 
 }: TiltCardProps) {
   const cardRef = useRef<HTMLDivElement>(null)
   
@@ -54,27 +54,37 @@ export function TiltCard({
     })
   }
 
-  const handleMouseLeave = () => {
+  const handleMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
     x.set(0)
     y.set(0)
     setIsHovering(false)
+    // Call the original onMouseLeave if provided
+    if (motionProps.onMouseLeave) motionProps.onMouseLeave(e as any)
+  }
+
+  const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
+    setIsHovering(true)
+    // Call the original onMouseEnter if provided
+    if (motionProps.onMouseEnter) motionProps.onMouseEnter(e as any)
   }
 
   return (
     <motion.div
+      {...motionProps}
       ref={cardRef}
       onMouseMove={handleMouseMove}
-      onMouseEnter={() => setIsHovering(true)}
+      onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       style={{
+        ...motionProps.style,
         rotateX,
         rotateY,
         transformStyle: "preserve-3d",
         perspective: "1000px",
-        backfaceVisibility: "hidden", // Fixes blurriness in Chrome
-        willChange: "transform",      // Optimizes render layer
+        backfaceVisibility: "hidden",
+        willChange: "transform",
       }}
-      className={`relative antialiased ${className}`}
+      className={`relative antialiased no-theme-transition ${className}`}
     >
       {/* Dynamic Cursor Glow */}
       <motion.div
@@ -86,7 +96,7 @@ export function TiltCard({
       />
       
       {/* Content wrapper to maintain 3D child layering */}
-      <div style={{ transform: "translateZ(20px)" }} className="h-full w-full">
+      <div style={{ transform: "translateZ(30px)" }} className="h-full w-full">
         {children}
       </div>
     </motion.div>

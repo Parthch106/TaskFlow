@@ -1,46 +1,76 @@
-# TaskFlow
+# TaskFlow: Mission Control Dashboard
 
-> Modern project management platform built with Next.js 14, Supabase, and Claude AI.
+[![Live Demo](https://img.shields.io/badge/LIVE-DEMO-6366F1?style=for-the-badge&logo=vercel)](https://taskflow-three-plum.vercel.app)
 
-**Live demo:** https://taskflow-xyz.vercel.app
+TaskFlow is a premium, high-performance project management platform designed for architectural reasoning and tactical mission deployment. Built with **Next.js 16 (Turbopack)**, **Supabase**, and **GitHub Models AI**.
 
-## Features
-- Public marketing site (landing, pricing pages)
-- Full auth: email/password + GitHub OAuth
-- Dashboard with projects, tasks CRUD, team management
-- AI task generation via Claude API
-- Role-based access control (admin / manager / member)
-- Real-time analytics with PostHog
-- Email notifications via Resend
-- SEO: sitemap, robots.txt, OpenGraph, JSON-LD
-- Docker for local dev · Vitest unit tests · Playwright E2E
+## 🚀 Deployment & Demo
+- **Production URL**: [taskflow-three-plum.vercel.app](https://taskflow-three-plum.vercel.app)
+- **Tech Stack**: Next.js 16, React 19, Tailwind CSS 4, Framer Motion, Supabase SSR, GitHub Models (GPT-4o).
 
-## Local Setup
+## ✨ Key Features
 
-```bash
-git clone https://github.com/your-handle/taskflow
-cd taskflow && npm install
-cp .env.example .env.local # Fill in your keys
-npm run dev
-```
+### 1. Strategic AI Orchestration
+Powered by **GitHub Models (GPT-4o)**, the AI Assistant analyzes high-level mission goals to generate:
+- Tactical Operation Breakdowns.
+- System Complexity & Risk Analysis.
+- Markdown-formatted Strategic Intelligence Briefs.
+- Automatic mission archival for historical tactical continuity.
 
-## Environment Variables
+### 2. Infinite Interactive Onboarding
+A custom-built, spotlight-driven tour guide using **Framer Motion** and **Database Persistence**.
+- Real-time highlighting of Mission Control features.
+- Spotlight effects with glassmorphic tooltip styling.
+- Verification-gated completion states.
+
+### 3. Tactical Command Dashboard
+- **Mission Identity**: High-fidelity profile management with personalized Operative metrics.
+- **3D Card Rendering**: Smooth tilt interactions for strategic targets (Projects).
+- **Notification Hub**: Real-time tactical signal updates.
+- **Dynamic Breadcrumbs**: Automatic path resolution for stable navigation.
+
+## 🛠️ Local Setup
+
+1. **Clone the repository**:
+   ```bash
+   git clone https://github.com/Parthch106/Marketing-Project.git
+   cd taskflow
+   ```
+
+2. **Install dependencies**:
+   ```bash
+   npm install
+   ```
+
+3. **Configure Environment Variables**:
+   Create a `.env.local` file in the root directory (see section below).
+
+4. **Initialize Database**:
+   Apply the migrations in the `supabase/migrations` folder to your Supabase instance.
+
+5. **Start Dev Server**:
+   ```bash
+   npm run dev
+   ```
+
+## ⚙️ Environment Variables
+
+Copy `.env.example` to `.env.local` and fill in the following:
 
 | Variable | Description |
-|---|---|
-| NEXT_PUBLIC_SUPABASE_URL | Supabase project URL |
-| NEXT_PUBLIC_SUPABASE_ANON_KEY | Supabase public anonymous key |
-| SUPABASE_SERVICE_ROLE_KEY | Supabase private service role key |
-| ANTHROPIC_API_KEY | Claude AI API key |
-| NEXT_PUBLIC_POSTHOG_KEY | PostHog project API key |
-| NEXT_PUBLIC_POSTHOG_HOST | PostHog API Host URL (usually https://eu.i.posthog.com) |
-| RESEND_API_KEY | Resend Email API Key |
+| :--- | :--- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Client-side Supabase anonymous key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-side Supabase service role key (for migrations) |
+| `GITHUB_TOKEN` | GitHub Personal Access Token (for AI Strategic Intelligence) |
+| `RESEND_API_KEY` | Transactional Email API Key |
 
-## Architecture decisions
-- App Router chosen for RSC + streaming support
-- Supabase RLS enforced at DB level (not just API)
-- ANTHROPIC_API_KEY never exposed to client
-- PostHog runs client-side, server-side key never exposed
+## 📐 Strategic Decisions
 
-## Screenshots
-*(Provide screenshots here)*
+- **Centralized Auth Context**: We unified auth state into a `DashboardProvider` to prevent Supabase storage lock contention across simultaneous dashboard components.
+- **Flattened Routing Architecture**: Moved from Route Groups to explicit paths to resolve intermittent Next.js 16 navigation 404s.
+- **Service-Role Isolation**: Migrated database repair logic to migrations and service-role scripts to ensure RLS compliance while maintaining administrative flexibility.
+
+---
+
+*Designed and Architected by Antigravity.*

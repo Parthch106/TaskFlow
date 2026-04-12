@@ -42,22 +42,40 @@
   --border: #1e293b;
 }
 
+/* Global Theme Animation Strategy */
+*, *::before, *::after {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow, text-decoration-color;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 0ms; /* Initial state: no accidental animations on load */
+}
+
+/* Apply transitions when theme is switched */
+html[data-theme] *, 
+html[data-theme] *::before, 
+html[data-theme] *::after {
+  transition-duration: 400ms;
+}
+
+/* Exclude high-frequency animation elements to maintain performance */
+.no-theme-transition, 
+.tilt-card-wrapper,
+[data-framer-portal] * {
+  transition: none !important;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
-  transition: background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1), color 0.4s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .glass {
   @apply bg-background/80 backdrop-blur-md border border-border transition-all duration-300;
 }
 
-/* Global Interactive Transitions */
-a, button, input, select, textarea, .card, [role="button"] {
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 200ms;
+/* Faster transitions for interactive elements (hover/focus) */
+a, button, input, select, textarea, [role="button"] {
+  transition-duration: 200ms !important;
 }
 
 

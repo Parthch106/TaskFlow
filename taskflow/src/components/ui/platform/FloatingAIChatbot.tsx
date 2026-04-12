@@ -61,7 +61,7 @@ export const FloatingAIChatbot: React.FC = () => {
                 const { data: tasks } = await supabase.from('tasks').select('id, due_date', { count: 'exact' }).eq('assignee_id', authUser.id);
                 const { data: profile } = await supabase.from('profiles').select('role, full_name').eq('id', authUser.id).single();
                 
-                const nextTask = tasks?.filter(t => t.due_date).sort((a, b) => new Date(a.due_date!).getTime() - new Date(b.due_date!).getTime())[0];
+                const nextTask = (tasks as any[])?.filter((t: any) => t.due_date).sort((a: any, b: any) => new Date(a.due_date!).getTime() - new Date(b.due_date!).getTime())[0];
 
                 setSummary({
                     projectCount: projects?.length || 0,

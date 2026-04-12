@@ -16,11 +16,13 @@ import {
   Sparkles
 } from 'lucide-react'
 import { usePathname, useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { createClient } from '@/lib/supabase/client'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { cn } from '@/lib/utils'
-import Link from 'next/link'
+import { NotificationHub } from '@/components/dashboard/NotificationHub'
+import { useDashboard } from '@/components/dashboard/DashboardProvider'
 
 interface HeaderProps {
   onMenuToggle: () => void
@@ -31,33 +33,10 @@ export function Header({ onMenuToggle, isMobileMenuOpen }: HeaderProps) {
   const pathname = usePathname()
   const router = useRouter()
   const supabase = createClient()
+  const { user, profile } = useDashboard()
   
-  const [user, setUser] = useState<any>(null)
-  const [profile, setProfile] = useState<any>(null)
   const [isProfileOpen, setIsProfileOpen] = useState(false)
-  const [unreadCount, setUnreadCount] = useState(0)
   const [isSearchFocused, setIsSearchFocused] = useState(false)
-
-  useEffect(() => {
-    async function getData() {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (user) {
-        setUser(user)
-        const { data } = await supabase.from('profiles').select('*').eq('id', user.id).single()
-        setProfile(data)
-        
-        // Fetch unread count
-        const res = await fetch('/api/feedback/unread')
-        const result = await res.json()
-        setUnreadCount(result.unread_count || 0)
-      }
-    }
-    getData()
-    
-    // Refresh unread count periodically or on focus
-    const interval = setInterval(getData, 30000)
-    return () => clearInterval(interval)
-  }, [])
 
   const handleLogout = async () => {
     await supabase.auth.signOut()
@@ -137,20 +116,14 @@ export function Header({ onMenuToggle, isMobileMenuOpen }: HeaderProps) {
         <ThemeToggle />
         
         {/* Notifications */}
-        <div className="relative">
-          <button className="p-3 rounded-2xl bg-muted/30 border border-border/50 text-muted-foreground hover:text-primary hover:bg-primary/5 transition-all group active:scale-95">
-            <Bell size={20} className="group-hover:animate-shake" />
-            {unreadCount > 0 && (
-              <span className="absolute top-2 right-2 w-4 h-4 bg-primary text-[8px] font-black text-white rounded-full flex items-center justify-center border-2 border-background animate-pulse">
-                {unreadCount > 9 ? '9+' : unreadCount}
-              </span>
-            )}
-          </button>
+        <div id="notification-bell">
+          <NotificationHub />
         </div>
 
         {/* User Profile Command Menu */}
         <div className="relative">
           <motion.button 
+            id="profile-menu-button"
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => setIsProfileOpen(!isProfileOpen)}

@@ -1,5 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
 import { createTaskSchema } from '@/lib/validations'
+import { createNotification } from '@/lib/notifications'
+
+export const dynamic = 'force-dynamic'
 
 export async function GET(request: Request) {
   const supabase = await createClient()
@@ -42,6 +45,17 @@ export async function POST(request: Request) {
     .select().single()
     
   if (error) return Response.json({ error: error.message }, { status: 500 })
+  
+  // Trigger notification if assigned to someone else
+  if (data.assignee_id && data.assignee_id !== user.id) {
+    await createNotification({
+      userId: data.assignee_id,
+      type: 'TASK_ASSIGNED',
+      title: `Tactical Alert: Task Assigned`,
+      description: `You have been assigned to: ${data.title}`,
+      link: `/dashboard/tasks?id=${data.id}`
+    })
+  }
   
   return Response.json({ data }, { status: 201 })
 }

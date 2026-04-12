@@ -24,28 +24,15 @@ import { PageTransition } from '@/components/PageTransition'
 
 import { Header } from '@/components/dashboard/Header'
 import { cn } from '@/lib/utils'
-
 import { Sidebar } from '@/components/dashboard/Sidebar'
+import { DashboardProvider, useDashboard } from '@/components/dashboard/DashboardProvider'
+import { OnboardingTour } from '@/components/dashboard/OnboardingTour'
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const [profile, setProfile] = useState<any>(null)
-  const [user, setUser] = useState<any>(null)
+function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
+  const { profile, user, loading } = useDashboard()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const pathname = usePathname()
-  const router = useRouter()
   const supabase = createClient()
-
-  useEffect(() => {
-    async function getProfile() {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (user) {
-        setUser(user)
-        const { data } = await supabase.from('profiles').select('*').eq('id', user.id).single()
-        setProfile(data)
-      }
-    }
-    getProfile()
-  }, [])
 
   // Close mobile menu on navigation
   useEffect(() => {
@@ -57,8 +44,24 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     window.location.href = '/'
   }
 
+  if (loading) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-4">
+          <div className="relative">
+            <div className="w-16 h-16 rounded-full border-4 border-primary/10 border-t-primary animate-spin" />
+            <Sparkles className="absolute inset-0 m-auto w-6 h-6 text-primary animate-pulse" />
+          </div>
+          <p className="text-xs font-black uppercase tracking-[0.3em] text-primary">Synthesizing Mission Profile</p>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="flex min-h-screen bg-background text-foreground transition-colors duration-300 overflow-hidden">
+      <OnboardingTour />
+      
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex w-72 border-r border-border bg-card/30 backdrop-blur-2xl flex-col items-stretch shrink-0">
         <Sidebar profile={profile} user={user} handleLogout={handleLogout} />
@@ -102,5 +105,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </div>
       </main>
     </div>
+  )
+}
+
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <DashboardProvider>
+      <DashboardLayoutContent>
+        {children}
+      </DashboardLayoutContent>
+    </DashboardProvider>
   )
 }

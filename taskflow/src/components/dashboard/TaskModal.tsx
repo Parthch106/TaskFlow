@@ -20,12 +20,14 @@ interface TaskModalProps {
   onSuccess: () => void
 }
 
+import { useDashboard } from './DashboardProvider'
+
 export function TaskModal({ task, isOpen, onClose, onSuccess }: TaskModalProps) {
+  const { user, profile: userProfile } = useDashboard()
   const [loading, setLoading] = useState(false)
   const [projects, setProjects] = useState<any[]>([])
   const [teamMembers, setTeamMembers] = useState<any[]>([])
   const [serverError, setServerError] = useState<string | null>(null)
-  const [userProfile, setUserProfile] = useState<any>(null)
 
   const router = useRouter()
   const supabase = createClient()
@@ -54,35 +56,23 @@ export function TaskModal({ task, isOpen, onClose, onSuccess }: TaskModalProps) 
 
   useEffect(() => {
     async function fetchData() {
-      // 1. Fetch User Profile
-      const { data: { user } } = await supabase.auth.getUser()
       if (!user) return
 
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('*, team:teams(name)')
-        .eq('id', user.id)
-        .single()
-      
-      setUserProfile(profile)
-
-      // 2. Fetch Projects (filtered by team if member)
+      // 1. Fetch Projects (filtered by team if member)
       const query = supabase.from('projects').select('id, name, team_id').order('name')
-      
-      // PostgREST/RLS will handle filtering, but we can be explicit
       const { data: projectList } = await query
       if (projectList) setProjects(projectList)
 
-      // 2.5 Fetch Team Members for Admins/Managers to assign tasks
-      if (profile?.role === 'admin' || profile?.role === 'manager') {
-        const teamQuery = supabase.from('profiles').select('id, full_name, role').order('full_name')
-        // Automatically RLS restricts them to their team's profiles, or all if admin
-        const { data: members } = await teamQuery
+      // 2. Fetch Team Members for Admins/Managers
+      if (userProfile?.role === 'admin' || userProfile?.role === 'manager') {
+        const { data: members } = await supabase
+          .from('profiles')
+          .select('id, full_name, role')
+          .order('full_name')
         if (members) setTeamMembers(members)
       }
 
       // 3. Reset form if in edit mode
-
       if (task) {
         reset({
           title: task.title,
@@ -92,6 +82,7 @@ export function TaskModal({ task, isOpen, onClose, onSuccess }: TaskModalProps) 
           project_id: task.project_id || undefined,
           team_id: task.team_id,
           due_date: task.due_date || '',
+          assignee_id: task.assignee_id || '',
         })
       } else {
         reset({
@@ -100,7 +91,7 @@ export function TaskModal({ task, isOpen, onClose, onSuccess }: TaskModalProps) 
           status: 'todo',
           priority: 'medium',
           due_date: '',
-          team_id: profile?.team_id
+          team_id: userProfile?.team_id
         })
       }
     }

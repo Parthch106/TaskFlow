@@ -1,6 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
 import { createFeedbackSchema } from '@/lib/validations'
 
+export const dynamic = 'force-dynamic'
+
 export async function GET(request: Request) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()

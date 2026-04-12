@@ -5,8 +5,8 @@ import { LazyBackground } from '@/components/public/3d/LazyBackground'
 import { NavContainer } from '@/components/public/NavContainer'
 
 export const metadata: Metadata = {
-  title: 'TaskFlow | Deliver at Scale',
-  description: 'Project management platform for modern, high-velocity teams.',
+  title: 'Deliver at Scale',
+  description: 'AI-driven project management for high-velocity teams.',
 }
 
 const navLinks = [

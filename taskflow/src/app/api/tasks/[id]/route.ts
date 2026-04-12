@@ -1,5 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
 import { updateTaskSchema } from '@/lib/validations'
+import { createNotification } from '@/lib/notifications'
+
+export const dynamic = 'force-dynamic'
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   const supabase = await createClient()
@@ -45,10 +48,28 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     console.error('[TASK_PATCH_ERROR]:', error)
     return Response.json({ error: error.message }, { status: 500 })
   }
+  // Trigger notifications
+  if (parsed.data.status === 'done' && data.created_by && data.created_by !== user.id) {
+    await createNotification({
+      userId: data.created_by,
+      type: 'TASK_UPDATED',
+      title: `Mission Accomplished`,
+      description: `Task "${data.title}" has been completed.`,
+      link: `/dashboard/tasks?id=${data.id}`
+    })
+  }
 
+  if (parsed.data.assignee_id && parsed.data.assignee_id !== user.id) {
+     await createNotification({
+      userId: parsed.data.assignee_id,
+      type: 'TASK_ASSIGNED',
+      title: `Tactical Alert: Task Assigned`,
+      description: `You have been reassigned to: ${data.title}`,
+      link: `/dashboard/tasks?id=${data.id}`
+    })
+  }
   
   return Response.json({ data })
-
 }
 
 export async function DELETE(_: Request, context: { params: Promise<{ id: string }> }) {

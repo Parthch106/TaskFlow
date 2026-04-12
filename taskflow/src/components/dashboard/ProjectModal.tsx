@@ -44,9 +44,11 @@ interface ProjectModalProps {
   onSuccess: () => void
 }
 
+import { useDashboard } from './DashboardProvider'
+
 export function ProjectModal({ project, isOpen, onClose, onSuccess }: ProjectModalProps) {
+  const { user, profile: userProfile } = useDashboard()
   const [loading, setLoading] = useState(false)
-  const [userProfile, setUserProfile] = useState<any>(null)
   const [teams, setTeams] = useState<any[]>([])
   const router = useRouter()
   const { toast } = useToast()
@@ -79,31 +81,22 @@ export function ProjectModal({ project, isOpen, onClose, onSuccess }: ProjectMod
   const selectedColor = watch('color')
 
   useEffect(() => {
-    async function fetchUserData() {
-      const { data: { user } } = await supabase.auth.getUser()
+    async function fetchTeams() {
       if (!user) return
-
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('*, team:teams(name)')
-        .eq('id', user.id)
-        .single()
       
-      setUserProfile(profile)
-      
-      if (profile?.role === 'admin' || profile?.role === 'manager') {
+      if (userProfile?.role === 'admin' || userProfile?.role === 'manager') {
         const { data: allTeams } = await supabase.from('teams').select('*').order('name')
         if (allTeams) setTeams(allTeams)
       }
 
       // If creating new and user has a team, default it
-      if (!project && profile?.team_id) {
-        setValue('team_id', profile.team_id)
+      if (!project && userProfile?.team_id) {
+        setValue('team_id', userProfile.team_id)
       }
     }
 
     if (isOpen) {
-      fetchUserData()
+      fetchTeams()
       if (project) {
         reset({
           name: project.name,

@@ -144,14 +144,40 @@ export default function HomePage() {
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[250px] sm:auto-rows-[300px] md:auto-rows-[350px]">
+          <motion.div 
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-100px" }}
+            variants={{
+              hidden: { opacity: 0 },
+              visible: {
+                opacity: 1,
+                transition: {
+                  staggerChildren: 0.15,
+                  delayChildren: 0.2
+                }
+              }
+            }}
+            className="grid grid-cols-1 md:grid-cols-3 gap-10 auto-rows-[250px] sm:auto-rows-[300px] md:auto-rows-[350px]"
+          >
             {/* AI Orchestration (Large Highlight) */}
-            <TiltCard className="md:col-span-2 md:row-span-2" maxTilt={5}>
-              <motion.div 
-                initial={{ opacity: 0, scale: 0.95 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                className="h-full p-8 rounded-[2.5rem] text-white shadow-2xl flex flex-col justify-end group border border-white/10 relative overflow-hidden"
+            <TiltCard 
+              className="md:col-span-2 md:row-span-2" 
+              maxTilt={5}
+              variants={{
+                hidden: { opacity: 0, scale: 0.9, y: 30 },
+                visible: { 
+                  opacity: 1, 
+                  scale: 1, 
+                  y: 0,
+                  transition: { type: "spring", damping: 20, stiffness: 100 }
+                }
+              }}
+              whileHover={{ scale: 1.01, transition: { duration: 0.3 } }}
+              whileTap={{ scale: 0.98 }}
+            >
+              <div 
+                className="h-full p-8 rounded-[2.5rem] text-white shadow-2xl flex flex-col justify-end group border border-white/10 relative overflow-hidden h-full w-full"
                 style={{
                   backgroundImage: 'url(/ai_orchestration_bg.png)',
                   backgroundSize: 'cover',
@@ -164,11 +190,16 @@ export default function HomePage() {
                  <div className="absolute inset-0 rounded-[2.5rem] bg-gradient-to-t from-black/95 via-black/60 to-transparent pointer-events-none" />
                  {/* Layer 3: primary tint */}
                  <div className="absolute inset-0 rounded-[2.5rem] bg-primary/10 mix-blend-multiply pointer-events-none" />
+                 
                  {/* Frosted glass text panel */}
-                 <div className="relative z-10 p-6 rounded-[2rem] bg-black/50 backdrop-blur-md border border-white/10 shadow-2xl">
-                   <div className="p-3 rounded-xl bg-primary/20 border border-primary/30 w-fit mb-4">
+                 <div className="relative z-10 p-6 rounded-[2rem] bg-black/50 backdrop-blur-md border border-white/10 shadow-2xl overflow-hidden">
+                   <motion.div 
+                     animate={{ y: [0, -5, 0] }}
+                     transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                     className="p-3 rounded-xl bg-primary/20 border border-primary/30 w-fit mb-4"
+                   >
                      <Sparkles className="w-8 h-8 text-primary shadow-glow" />
-                   </div>
+                   </motion.div>
                    <h3
                      className="text-2xl sm:text-3xl font-black mb-3 tracking-tight leading-tight"
                      style={{ textShadow: '0 2px 12px rgba(0,0,0,0.9), 0 1px 3px rgba(0,0,0,1)' }}
@@ -179,17 +210,25 @@ export default function HomePage() {
                      Claude AI handles the heavy lifting of project breakdown, planning, and task sequencing.
                    </p>
                  </div>
-                 <Zap className="absolute right-0 bottom-0 translate-x-1/4 translate-y-1/4 opacity-10 w-[500px] h-[500px]" />
-              </motion.div>
+                 <Zap className="absolute right-0 bottom-0 translate-x-1/4 translate-y-1/4 opacity-10 w-[500px] h-[500px] group-hover:scale-110 transition-transform duration-1000" />
+              </div>
             </TiltCard>
 
             {/* Security Card */}
-            <TiltCard>
-              <motion.div 
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                className="h-full group relative p-6 rounded-[2rem] text-white border border-white/10 flex flex-col justify-between overflow-hidden shadow-sm"
+            <TiltCard
+              variants={{
+                hidden: { opacity: 0, y: 40 },
+                visible: { 
+                  opacity: 1, 
+                  y: 0,
+                  transition: { type: "spring", damping: 25, stiffness: 120 }
+                }
+              }}
+              whileHover={{ y: -5, scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+            >
+              <div 
+                className="h-full group relative p-6 rounded-[2rem] text-white border border-white/10 flex flex-col justify-between overflow-hidden shadow-sm h-full w-full"
                 style={{
                   backgroundImage: 'url(/security_card_bg.png)',
                   backgroundSize: 'cover',
@@ -203,9 +242,13 @@ export default function HomePage() {
                 <div className="absolute inset-0 rounded-[2rem] bg-emerald-900/15 mix-blend-multiply pointer-events-none" />
                 
                 {/* Icon pill */}
-                <div className="relative z-10 self-start p-2.5 rounded-xl bg-black/40 backdrop-blur-sm border border-emerald-500/20">
+                <motion.div 
+                  animate={{ scale: [1, 1.1, 1] }} 
+                  transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                  className="relative z-10 self-start p-2.5 rounded-xl bg-black/40 backdrop-blur-sm border border-emerald-500/20"
+                >
                   <Shield className="w-8 h-8 text-emerald-300" />
-                </div>
+                </motion.div>
                 {/* Frosted glass text panel */}
                 <div className="relative z-10 p-4 rounded-xl bg-black/50 backdrop-blur-md border border-white/10">
                   <h3
@@ -218,17 +261,24 @@ export default function HomePage() {
                     Enterprise security at the atomic level with Supabase RLS.
                   </p>
                 </div>
-              </motion.div>
+              </div>
             </TiltCard>
 
             {/* RBAC Card */}
-            <TiltCard>
-              <motion.div 
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.1 }}
-                className="h-full group relative p-6 rounded-[2rem] text-white border border-white/10 flex flex-col justify-between overflow-hidden shadow-sm"
+            <TiltCard
+              variants={{
+                hidden: { opacity: 0, y: 40 },
+                visible: { 
+                  opacity: 1, 
+                  y: 0,
+                  transition: { type: "spring", damping: 25, stiffness: 120 }
+                }
+              }}
+              whileHover={{ y: -5, scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+            >
+              <div 
+                className="h-full group relative p-6 rounded-[2rem] text-white border border-white/10 flex flex-col justify-between overflow-hidden shadow-sm h-full w-full"
                 style={{
                   backgroundImage: 'url(/rbac_card_bg.png)',
                   backgroundSize: 'cover',
@@ -242,9 +292,13 @@ export default function HomePage() {
                 <div className="absolute inset-0 rounded-[2rem] bg-amber-900/15 mix-blend-multiply pointer-events-none" />
                 
                 {/* Icon pill */}
-                <div className="relative z-10 self-start p-2.5 rounded-xl bg-black/40 backdrop-blur-sm border border-amber-500/20">
+                <motion.div 
+                  animate={{ rotate: [0, 5, -5, 0] }}
+                  transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+                  className="relative z-10 self-start p-2.5 rounded-xl bg-black/40 backdrop-blur-sm border border-amber-500/20"
+                >
                   <Users2 className="w-8 h-8 text-amber-300" />
-                </div>
+                </motion.div>
                 {/* Frosted glass text panel */}
                 <div className="relative z-10 p-4 rounded-xl bg-black/50 backdrop-blur-md border border-white/10">
                   <h3
@@ -257,17 +311,27 @@ export default function HomePage() {
                     Total control over who can see, edit, and orchestrate.
                   </p>
                 </div>
-              </motion.div>
+              </div>
             </TiltCard>
 
             {/* Large Card: Deep Analytics */}
-            <TiltCard className="md:col-span-3" maxTilt={3}>
-              <motion.div 
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.2 }}
-                className="h-full group relative p-10 rounded-[2.5rem] text-white border border-white/10 flex flex-col md:flex-row items-center gap-12 overflow-hidden"
+            <TiltCard 
+              className="md:col-span-3" 
+              maxTilt={3}
+              variants={{
+                hidden: { opacity: 0, scale: 0.95, y: 40 },
+                visible: { 
+                  opacity: 1, 
+                  scale: 1, 
+                  y: 0,
+                  transition: { type: "spring", damping: 20, stiffness: 100 }
+                }
+              }}
+              whileHover={{ scale: 1.01 }}
+              whileTap={{ scale: 0.99 }}
+            >
+              <div 
+                className="h-full group relative p-10 rounded-[2.5rem] text-white border border-white/10 flex flex-col md:flex-row items-center gap-12 overflow-hidden h-full w-full"
                 style={{
                   backgroundImage: 'url(/analytics_card_bg.png)',
                   backgroundSize: 'cover',
@@ -283,7 +347,12 @@ export default function HomePage() {
                 
                 {/* Frosted glass text panel */}
                 <div className="flex-1 text-center md:text-left relative z-10 p-6 rounded-2xl bg-black/40 backdrop-blur-md border border-white/10">
-                  <BarChart3 className="w-10 h-10 text-indigo-300 mb-4 mx-auto md:mx-0" />
+                  <motion.div
+                    animate={{ x: [0, 5, 0] }}
+                    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                  >
+                    <BarChart3 className="w-10 h-10 text-indigo-300 mb-4 mx-auto md:mx-0" />
+                  </motion.div>
                   <h3
                     className="text-2xl font-black mb-3 tracking-tight"
                     style={{ textShadow: '0 2px 12px rgba(0,0,0,0.9)' }}
@@ -306,9 +375,9 @@ export default function HomePage() {
                      />
                    ))}
                 </div>
-              </motion.div>
+              </div>
             </TiltCard>
-          </div>
+          </motion.div>
         </section>
 
         {/* 5. SOCIAL PROOF (DEEP) */}

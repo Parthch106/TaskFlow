@@ -67,7 +67,7 @@ export function Sidebar({ profile, user, handleLogout, onClose }: SidebarProps) 
         )}
       </div>
       
-      <nav className="flex-1 overflow-y-auto py-8 px-4 space-y-2 custom-scrollbar">
+      <nav id="sidebar-nav" className="flex-1 overflow-y-auto py-8 px-4 space-y-2 custom-scrollbar">
         {navItems.map((item) => {
           const Icon = item.icon
           const isActive = pathname === item.href

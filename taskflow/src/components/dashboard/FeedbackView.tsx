@@ -58,9 +58,11 @@ interface Feedback {
   project?: { id: string, name: string }
 }
 
+import { useDashboard } from './DashboardProvider'
+
 export function FeedbackView() {
+  const { user, profile: userProfile } = useDashboard()
   const supabase = createClient()
-  const [userProfile, setUserProfile] = useState<UserProfile | null>(null)
   const [feedback, setFeedback] = useState<Feedback[]>([])
   const [profiles, setProfiles] = useState<UserProfile[]>([])
   const [projects, setProjects] = useState<any[]>([])
@@ -91,26 +93,13 @@ export function FeedbackView() {
   const [apiError, setApiError] = useState<{ message: string, details?: string } | null>(null)
 
   useEffect(() => {
-    async function init() {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) return
-
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', user.id)
-        .single()
-      
-      setUserProfile(profile)
-      if (profile?.role === 'admin' || profile?.role === 'manager') {
-          setActiveTab('given')
-      }
-      
-      fetchFeedback()
-      fetchFormData()
+    if (userProfile?.role === 'admin' || userProfile?.role === 'manager') {
+      setActiveTab('given')
     }
-    init()
-  }, [])
+    
+    fetchFeedback()
+    fetchFormData()
+  }, [userProfile])
 
   async function fetchFeedback() {
     setLoading(true)

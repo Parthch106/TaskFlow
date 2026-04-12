@@ -2,6 +2,8 @@ import { createClient } from '@/lib/supabase/server'
 import { updateProjectSchema } from '@/lib/validations'
 import { NextResponse } from 'next/server'
 
+export const dynamic = 'force-dynamic'
+
 export async function PATCH(
   request: Request,
   context: { params: Promise<{ id: string }> }

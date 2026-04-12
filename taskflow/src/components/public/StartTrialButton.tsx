@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, Loader2 } from 'lucide-react'
+import { AuthChangeEvent, Session } from '@supabase/supabase-js'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
 
@@ -29,7 +30,7 @@ export function StartTrialButton({ className, children, variant = 'primary' }: S
     getUser()
 
     // Listen for changes (e.g., login/logout in other tabs or components)
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event: AuthChangeEvent, session: Session | null) => {
       setUser(session?.user ?? null)
       setLoading(false)
     })

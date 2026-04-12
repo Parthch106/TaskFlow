@@ -27,8 +27,10 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useRouter } from 'next/navigation'
 import ReactMarkdown from 'react-markdown'
 import { cn } from '@/lib/utils'
+import { useDashboard } from './DashboardProvider'
 
 export function AIAssistant() {
+  const { user, profile } = useDashboard()
   const [prompt, setPrompt] = useState('')
   const [tasks, setTasks] = useState<any[]>([])
   const [report, setReport] = useState<string>('')
@@ -96,20 +98,14 @@ export function AIAssistant() {
           .order('full_name')
         
         if (active) setTeamMembers(members || [])
-      } else {
-        // Fallback: Fetch current user for personal missions
-        const { data: { user } } = await supabase.auth.getUser()
-        if (user && active) {
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('id, full_name, email')
-            .eq('id', user.id)
-            .single()
-          
-          if (active) setTeamMembers(profile ? [profile] : [])
-        } else if (active) {
-          setTeamMembers([])
-        }
+      } else if (user) {
+        // Fallback: Use context profile for personal missions
+        const personalMembers = profile ? [{
+          id: profile.id,
+          full_name: profile.full_name,
+          email: user.email
+        }] : []
+        if (active) setTeamMembers(personalMembers)
       }
     }
     fetchTeamMembers()
@@ -211,8 +207,10 @@ export function AIAssistant() {
     setError('')
     
     try {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) throw new Error('Unauthorized')
+      if (!user) {
+        setError('Unauthorized')
+        return
+      }
 
       const { data: projectData } = await supabase
         .from('projects')
@@ -247,7 +245,7 @@ export function AIAssistant() {
   }
 
   return (
-    <div className="w-full space-y-10 animate-in fade-in duration-700 pb-20 relative">
+    <div id="ai-assistant-card" className="w-full space-y-10 animate-in fade-in duration-700 pb-20 relative">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="flex items-center gap-4">
             <div className="h-12 w-12 rounded-2xl bg-indigo-500/10 flex items-center justify-center border border-indigo-500/20 text-indigo-400">

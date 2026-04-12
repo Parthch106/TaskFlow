@@ -20,12 +20,14 @@ import { NotificationSettings } from '@/components/dashboard/settings/Notificati
 import { DisplaySettings } from '@/components/dashboard/settings/DisplaySettings'
 import { cn } from '@/lib/utils'
 
+import { useDashboard } from '@/components/dashboard/DashboardProvider'
+
 export default function SettingsPage() {
+  const { user, profile: contextProfile, loading: authLoading } = useDashboard()
   const [activeTab, setActiveTab] = useState<'profile' | 'notifications' | 'display'>('profile')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [profile, setProfile] = useState<any>(null)
-  const [user, setUser] = useState<any>(null)
   const [fullName, setFullName] = useState('')
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState('')
@@ -51,31 +53,22 @@ export default function SettingsPage() {
   }
 
   useEffect(() => {
-    async function getData() {
-      const { data: { user } } = await supabase.auth.getUser()
+    if (!authLoading) {
       if (!user) {
         router.push('/login')
         return
       }
-      setUser(user)
       
-      const { data } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', user.id)
-        .single()
-      
-      if (data) {
+      if (contextProfile) {
         setProfile({
-          ...data,
-          preferences: data.preferences || defaultPreferences
+          ...contextProfile,
+          preferences: contextProfile.preferences || defaultPreferences
         })
-        setFullName(data.full_name || '')
+        setFullName(contextProfile.full_name || '')
       }
       setLoading(false)
     }
-    getData()
-  }, [])
+  }, [authLoading, user, contextProfile])
 
   const handlePreferenceUpdate = (section: string, field: string, value: any) => {
     setProfile((prev: any) => ({
@@ -92,6 +85,12 @@ export default function SettingsPage() {
 
   const handleSave = async (e?: React.FormEvent) => {
     if (e) e.preventDefault()
+    if (!user) {
+      setError('Personnel authentication required.')
+      setSaving(false)
+      return
+    }
+    
     setSaving(true)
     setSuccess(false)
     setError('')

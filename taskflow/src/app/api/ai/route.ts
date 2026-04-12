@@ -2,6 +2,8 @@ import OpenAI from 'openai'
 import { createClient } from '@/lib/supabase/server'
 import { aiPromptSchema } from '@/lib/validations'
 
+export const dynamic = 'force-dynamic'
+
 // Initialize OpenAI to point to GitHub Models Inference
 const client = new OpenAI({ 
   apiKey: process.env.GITHUB_TOKEN || '',

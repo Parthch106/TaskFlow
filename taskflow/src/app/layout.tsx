@@ -14,12 +14,18 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "TaskFlow",
+    default: "TaskFlow | AI Project Management",
     template: "%s | TaskFlow"
   },
-  description: "AI-powered project management platform built for high-velocity teams.",
+  description: "Next-gen project management powered by Claude AI.",
   icons: {
-    icon: "/favicon.ico",
+    icon: [
+      { url: '/icon.png' },
+      { url: '/icon.png', sizes: '32x32', type: 'image/png' },
+    ],
+    apple: [
+      { url: '/icon.png' },
+    ],
   },
 };
 
